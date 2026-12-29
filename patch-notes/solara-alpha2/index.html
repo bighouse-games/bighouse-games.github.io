@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Novidades do Alpha 2</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="O que mudou no jogo desde a primeira fase.">
+<meta property="og:title" content="Songs of Solara: Novidades do Alpha 2">
+<meta property="og:description" content="O que mudou no jogo desde a primeira fase.">
+<meta property="og:image" content="https://bighousegames.com.br/patch-notes/solara-alpha2/img/capa.jpg">
+<meta property="og:url" content="https://bighousegames.com.br/patch-notes/solara-alpha2/">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+:root{--night:#0b171d;--deep:#13262e;--paper:#f1e6cf;--ink:#2a1911;--light:#f5ecdb;--red:#7a1820;--gold:#eec46a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--night);color:var(--light);color-scheme:dark;font:17px/1.6 Lora,Georgia,serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px)}
+h2{font-size:clamp(28px,4vw,42px)}
+h3{font-size:21px}
+p{margin:0;max-width:66ch}
+ul{margin:0;padding-left:1.15em;max-width:66ch}li+li{margin-top:.4em}
+section{padding:clamp(44px,6vw,84px) max(5vw,16px)}
+.in{max-width:1180px;margin:auto;display:grid;gap:clamp(22px,3vw,38px)}
+.head{display:grid;gap:12px}
+.head p{font-size:18px}
+.paper{background:var(--paper);color:var(--ink)}
+.deep{background:var(--deep)}
+.red{background:var(--red)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,3vw,44px);align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,32px)}
+.txt{display:grid;gap:12px;align-content:start}
+.art{border-radius:6px;width:100%;object-fit:cover}
+.big{font:700 clamp(40px,6vw,64px)/1 Cinzel,Georgia,serif;color:var(--gold)}
+.paper .big{color:var(--red)}
+.fig{display:flex;flex-wrap:wrap;gap:20px 48px}
+.fig div{display:grid;gap:4px}
+.when{font-weight:700;color:var(--gold)}
+/* topo */
+.hero{position:relative;padding:0;background:#081319;min-height:min(620px,88vh);display:grid;align-items:center;overflow:hidden}
+.hero>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center}
+.hero .in{position:relative;width:100%;max-width:1312px;padding:40px max(5vw,16px);gap:20px}
+.hero::after,.call::after{content:"";position:absolute;inset:0;width:62%;background:linear-gradient(90deg,#081319,#08131900);pointer-events:none}.call::after{background:linear-gradient(90deg,#1c0f22,#1c0f2200)}.hero .in,.call .in{z-index:1}
+.hero .logo{width:min(330px,62vw)}
+.hero p{max-width:34ch;font-size:19px}
+nav{scrollbar-width:none;background:var(--red);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 11px;min-height:48px;font-weight:600}
+nav a:hover{background:#5d1118}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+/* conjuntos */
+.set{display:grid;gap:10px;padding-top:16px;border-top:1px solid #2a191140}
+.gear{display:flex;flex-wrap:wrap;gap:4px}
+.gear img{width:56px;height:56px;object-fit:contain}
+.red .gear img{width:62px;height:62px}
+.bags{display:grid;gap:14px}
+.bags>div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center}
+.bags img{width:72px;height:72px;object-fit:contain}
+/* invocacao */
+.call{position:relative;padding:0;background:#1c0f22;overflow:hidden}
+.call .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center}
+.call .in{position:relative;padding:clamp(48px,7vw,96px) max(5vw,16px);max-width:1312px}
+.call .txt{max-width:500px}
+.faces{display:flex;flex-wrap:wrap;gap:4px}.faces img{width:74px;height:74px;object-fit:contain}
+.runes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 40px}
+.runes>div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:16px;align-items:center}
+.runes img{width:76px;height:76px;object-fit:contain}
+.lig{display:flex;flex-wrap:wrap;gap:16px 26px}.lig figure{margin:0;text-align:center;font-size:15px;display:grid;gap:4px;justify-items:center}
+.lig img{width:76px;height:76px}
+.build{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.build img{width:100%;border-radius:6px}
+footer{background:var(--red);padding:44px max(5vw,16px);text-align:center}
+footer p{margin:auto;font:600 clamp(20px,3vw,28px)/1.3 Cinzel,Georgia,serif}
+@media(max-width:820px){.two,.three{grid-template-columns:minmax(0,1fr)}.build{grid-template-columns:repeat(3,minmax(0,1fr))}.flip>.art{order:-1}}
+@media(max-width:640px){
+ body{font-size:16px}
+ .hero{min-height:0;align-items:end}
+ .hero>.bg,.call .bg{position:static;height:auto;aspect-ratio:1.25;object-position:88% center}
+ .hero .in,.call .in{padding-block:22px 40px}
+ .hero::after,.call::after{display:none}
+ .runes{grid-template-columns:minmax(0,1fr)}
+}
+</style></head><body>
+
+<header class="hero">
+ <img class="bg" src="img/hero.webp" alt="Dragão vermelho diante de uma lua de sangue" width="1376" height="459">
+ <div class="in">
+  <img class="logo" src="img/logo.webp" alt="Songs of Solara" width="900" height="383">
+  <h1>Novidades do Alpha 2</h1>
+  <p>O que mudou no jogo desde a primeira fase.</p>
+ </div>
+</header>
+<nav aria-label="Seções">
+ <a href="#missoes">Missões</a><a href="#chefes">Chefes</a><a href="#bazar">Bazar</a><a href="#invocacao">Invocação</a><a href="#quests">Quests</a><a href="#quartel">Quartel</a><a href="#oficina">Oficina</a><a href="#runas">Runas</a><a href="#cidadela">Cidadela</a><a href="#pvp">PvP</a><a href="#guildas">Guildas</a><a href="#resto">E mais</a>
+</nav>
+
+<section class="paper" id="missoes"><div class="in">
+ <div class="two">
+  <div class="txt">
+   <h2>Missões diárias e semanais</h2>
+   <p>São 9 missões por dia e 9 por semana: atacar quests e raids, duelar, criar itens, subir de nível.</p>
+   <p>Cada uma dá pontos, e os pontos abrem 5 baús por dia e 5 por semana. Dá para chegar ao último baú sem fazer todas.</p>
+   <p>Os baús trazem Pergaminhos de Invocação, fichas, ouro e outros itens. Abra antes de o dia ou a semana virar, senão o prêmio se perde.</p>
+   <img src="img/bau.webp" alt="Baú branco e dourado das missões" width="240" height="240" loading="lazy" style="width:200px">
+  </div>
+  <div class="txt">
+   <h2>Novo sistema de conquistas</h2>
+   <div class="fig"><div><span class="big">159</span>conquistas</div><div><span class="big">1.025</span>níveis para completar</div></div>
+   <p>Cada conquista virou uma medalha, que muda de cor conforme o nível. Os pontos compram bolsas com peças de dois conjuntos novos:</p>
+   <div class="bags">
+    <div><img src="img/bolsa_knight.webp" alt="" loading="lazy"><p><b>Bolsa do Cavaleiro</b>, 500 pontos. Armadura do Lírio de Prata.</p></div>
+    <div><img src="img/bolsa_noble.webp" alt="" loading="lazy"><p><b>Bolsa da Nobreza</b>, 2.500 pontos. Armas, anel, montaria, general e legião do Lírio de Prata.</p></div>
+    <div><img src="img/bolsa_king.webp" alt="" loading="lazy"><p><b>Tesouro do Rei</b>, 10.000 pontos. Conjunto do Rei Áureo.</p></div>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<section id="chefes"><div class="in">
+ <div class="head"><h2>Dois chefes mundiais e um de evento</h2><p>Todo mundo bate no mesmo chefe, e o prêmio cresce com o seu dano.</p></div>
+ <div class="three">
+  <div class="txt"><img class="art" src="img/karvenn.webp" alt="Karvenn, ferreiro de chifres, martelando uma lâmina" width="800" height="703" loading="lazy"><h3>Karvenn, o Ferreiro do Silêncio</h3><p>Chefe mundial, 3 dias no ar.</p><p class="when">Sexta 1 a domingo 3 de janeiro</p></div>
+  <div class="txt"><img class="art" src="img/morvaen.webp" alt="Morvaen, dragão de ossos sob a lua" width="800" height="703" loading="lazy"><h3>Morvaen, o Dragão Sem Túmulo</h3><p>Chefe de evento, só 24 horas.</p><p class="when">Sábado 9 de janeiro</p></div>
+  <div class="txt"><img class="art" src="img/garra.webp" alt="A Garra da Lua Rubra, dragão vermelho sobre uma torre" width="800" height="703" loading="lazy"><h3>A Garra da Lua Rubra</h3><p>Chefe mundial, 3 dias no ar.</p><p class="when">Sexta 15 a domingo 17 de janeiro</p></div>
+ </div>
+ <p>Depois disso o calendário segue: um chefe mundial a cada duas semanas, alternando os dois, e Morvaen também a cada duas semanas.</p>
+</div></section>
+
+<section class="paper" id="bazar"><div class="in">
+ <div class="two">
+  <div class="txt"><h2>Ofertas da semana e conjunto do dia</h2>
+   <p><b>Ofertas da semana:</b> generais, montarias, armas e magias em Moeda Solar. A seleção troca toda sexta, e são 9 seleções em rodízio.</p>
+   <p><b>Conjunto do dia:</b> quatro conjuntos novos de Moeda Solar se revezam, um por dia. Você compra só as peças que quiser. Perdeu o seu? Ele volta em quatro dias.</p></div>
+  <img class="art" src="img/ofertas.webp" alt="Carroça do mercador à noite, com um baú aberto" width="1100" height="367" loading="lazy">
+ </div>
+ <div class="two" id="sets"></div>
+</div></section>
+
+<section class="call" id="invocacao">
+ <img class="bg" src="img/invocacao.webp" alt="Cavaleiro estendendo a mão diante de um portal" width="1376" height="459" loading="lazy">
+ <div class="in"><div class="txt">
+  <h2>Invocação de generais e tropas</h2>
+  <p>Junte Pergaminhos de Invocação nas missões e ao subir de nível, e chame reforços: 5 generais e 10 tropas no banner.</p>
+  <p>O general lendário é garantido em até 50 invocações.</p>
+  <div class="faces"><img src="img/u_general_8b2cb2a3.webp" alt="Ruana Cauda-Ruiva" loading="lazy"><img src="img/u_general_e89f17d2.webp" alt="Marechal Aldemar" loading="lazy"><img src="img/u_general_3d5ca6fa.webp" alt="Nico Meio-Sorriso" loading="lazy"><img src="img/u_general_6169e4b5.webp" alt="Padre Severo" loading="lazy"><img src="img/u_general_d71969de.webp" alt="Frei Lavandim" loading="lazy"></div>
+ </div></div>
+</section>
+
+<section class="deep" id="quests"><div class="in two">
+ <img class="art" src="img/mapa.webp" alt="Mapa-múndi de Solara" width="1024" height="576" loading="lazy">
+ <div class="txt"><h2>Nova tela de quests</h2>
+  <ul><li>A aba abre direto na última área em que você lutou, com o mapa-múndi a um toque.</li>
+  <li>Cada dificuldade tem seu brasão, e dá para reiniciar a área depois de vencer o chefe.</li>
+  <li>As áreas paralelas pedem um selo. Os fragmentos caem nas quests, e a tela mostra quantos faltam.</li></ul>
+  <p>Nesta fase a campanha tem 66 áreas em 17 regiões e termina nas Galerias de Cobre.</p></div>
+</div></section>
+
+<section class="paper" id="quartel"><div class="in">
+ <div class="head"><h2>Quartel, no lugar da Legião</h2><p>As Legiões e a Coleção continuam como você conhece, agora na mesma área. A novidade são as Expedições.</p></div>
+ <div class="two">
+  <img class="art" src="img/expedicoes.webp" alt="Tropas treinando no pátio do castelo" width="1024" height="520" loading="lazy">
+  <div class="txt"><h3>Expedições</h3>
+   <p>Mande generais e tropas para uma área da campanha que você já venceu, e eles trazem o saque dela.</p>
+   <ul><li>Até 5 expedições por dia, de 4, 8 ou 24 horas.</li>
+   <li>Cada uma pede 1 general e 3 tropas de um certo tipo. Nas áreas mais avançadas, reforços opcionais aumentam o saque.</li>
+   <li>Não custa nada, mas quem está na legião ativa não pode ir.</li></ul></div>
+ </div>
+</div></section>
+
+<section id="oficina"><div class="in">
+ <div class="head"><h2>Oficina refeita</h2></div>
+ <div class="three">
+  <div class="txt"><img class="art" src="img/criacao.webp" alt="Ferreiro na bigorna" width="900" height="457" loading="lazy"><h3>Criação</h3><p>Tela nova, com abas, busca e filtro por capítulo. O item sai na hora, sem fila de espera.</p></div>
+  <div class="txt"><img class="art" src="img/trocas.webp" alt="Mercador trocando itens na feira" width="900" height="457" loading="lazy"><h3>Trocas</h3><p>Mesmo formato da Criação, só para o que vira pontos de atributo e fichas.</p></div>
+  <div class="txt"><img class="art" src="img/encanto.webp" alt="Mago encantando uma espada" width="1024" height="520" loading="lazy"><h3>Encantamento</h3><p>Uma bancada com o item de um lado e a runa do outro. Dá para ver antes se a runa pode melhorar o que você já tem.</p></div>
+ </div>
+</div></section>
+
+<section class="deep" id="runas"><div class="in">
+ <div class="fig" style="align-items:end"><span class="big">Mais de 70</span><h2>runas novas</h2></div>
+ <div class="runes">
+  <div><img src="img/r_dragon_3.webp" alt="" loading="lazy"><p><b>Contra um tipo de inimigo.</b> Mata-Dragões, Mata-Demônios, Mata-Mortos e mais 8 tipos, em três níveis.</p></div>
+  <div><img src="img/r_warroom_6.webp" alt="" loading="lazy"><p><b>De guilda.</b> As Runas da Sala de Guerra dão de 2% a 7% de dano contra chefes de guilda por peça.</p></div>
+  <div><img src="img/r_duelista.webp" alt="" loading="lazy"><p><b>De PvP.</b> A do Duelista soma poder no Duelo, e há uma para cada função das Companhias.</p></div>
+  <div><img src="img/r_storm.webp" alt="" loading="lazy"><p><b>De atributo.</b> Runas simples, como a da Tempestade, à venda no Bazar e na loja da guilda.</p></div>
+ </div>
+</div></section>
+
+<section class="paper" id="cidadela"><div class="in">
+ <div class="head"><h2>Cidadela atualizada</h2></div>
+ <div class="build"><img src="img/c_weaponsmith.webp" alt="Armeiro" loading="lazy"><img src="img/c_armorsmith.webp" alt="Armaria" loading="lazy"><img src="img/c_mage_tower.webp" alt="Torre do Mago" loading="lazy"><img src="img/c_jeweler.webp" alt="Joalheiro" loading="lazy"><img src="img/c_stables.webp" alt="Estábulos" loading="lazy"><img src="img/c_library.webp" alt="Biblioteca" loading="lazy"></div>
+ <div class="two">
+  <ul><li><b>12 pergaminhos novos</b> para encontrar, em chefes de raid e de guilda. Eles sobem o nível dos prédios.</li>
+  <li><b>Torre do Mago:</b> duas essências de raid novas, a do Portal da Tecelã e a do Cão Infernal da Fenda Rubra.</li></ul>
+  <p><b>Atenção aos tempos:</b> na primeira fase a produção estava 24 vezes mais rápida, para teste. Agora vale o tempo real: o que levava 1 hora leva 24.</p>
+ </div>
+</div></section>
+
+<section class="red" id="pvp"><div class="in">
+ <div class="head"><h2>PvP refeito do zero</h2><p>Três modos, um sistema de combate novo e uma loja só. Os três pagam em Insígnias.</p></div>
+ <div class="three">
+  <div class="txt"><img class="art" src="img/duelo.webp" alt="Cavaleiro e assassino se encarando ao pôr do sol" width="1024" height="520" loading="lazy"><h3>Duelo</h3><p>Um contra um, com ranking pessoal e até 20 ataques por dia. Quem perde a defesa pode pedir revanche.</p><p>Antes da luta você escolhe uma postura: a agressiva vence a astuta, a astuta vence a firme e a firme vence a agressiva.</p></div>
+  <div class="txt"><img class="art" src="img/estandartes.webp" alt="Dois cavaleiros em uma justa" width="1024" height="520" loading="lazy"><h3>Estandartes</h3><p>Guilda contra guilda, com 10 ataques por dia. Cada vitória vale pontos para a sua, e derrubar o Porta-Estandarte vale o dobro.</p><p>O ranking fecha domingo às 21h, com prêmio pelo Correio para quem lutou pelo menos 10 vezes na semana.</p></div>
+  <div class="txt"><img class="art" src="img/companhias.webp" alt="Time de quatro heróis entrando na arena" width="1024" height="520" loading="lazy"><h3>Companhias</h3><p>O antigo Coliseu virou combate de times, 4 contra 4 e 5 lutas por dia. Leve amigos, colegas de guilda ou seus generais.</p><p>Cada vaga tem uma função: Tanque, Corpo a corpo, Distância e Curandeiro.</p></div>
+ </div>
+ <div class="two">
+  <div class="txt"><h3>Ligas do Duelo</h3><div class="lig"><figure><img src="img/liga0.webp" alt="" loading="lazy">Bronze</figure><figure><img src="img/liga1.webp" alt="" loading="lazy">Prata</figure><figure><img src="img/liga2.webp" alt="" loading="lazy">Ouro</figure><figure><img src="img/liga3.webp" alt="" loading="lazy">Platina</figure><figure><img src="img/liga4.webp" alt="" loading="lazy">Diamante</figure></div><p>Cada liga tem três divisões. Quem chega a uma liga não cai mais dela.</p></div>
+  <div class="txt"><h3>Loja nova: Conjunto do Campeão do Duelo</h3><div class="gear"><img src="img/duel_head.webp" alt="Elmo" loading="lazy"><img src="img/duel_chest.webp" alt="Peitoral" loading="lazy"><img src="img/duel_hands.webp" alt="Manoplas" loading="lazy"><img src="img/duel_legs.webp" alt="Grevas" loading="lazy"><img src="img/duel_feet.webp" alt="Botas" loading="lazy"><img src="img/duel_off_hand.webp" alt="Escudo" loading="lazy"><img src="img/duel_main_hand.webp" alt="Espada" loading="lazy"></div><p>As peças abrem conforme a sua liga: das botas, no Bronze, até a espada, no Diamante. A loja também tem runas, generais e essências de raid.</p></div>
+ </div>
+</div></section>
+
+<section class="deep" id="guildas"><div class="in two flip">
+ <div class="txt"><h2>Guildas até o nível 6</h2>
+  <div class="fig"><div><span class="big">31</span>chefes de guilda, liberados nível a nível</div></div>
+  <ul><li>A guilda agora sobe com participação: cada membro que ataca um chefe de guilda dá XP, uma vez por dia para cada chefe.</li>
+  <li>Atacar chefes diferentes no mesmo dia soma mais.</li>
+  <li>Neste teste, o XP pedido por nível e a recarga dos chefes foram divididos por 7,5, para 4 jogadores renderem como uma guilda de 30.</li></ul></div>
+ <img class="art" src="img/guilda.webp" alt="Viajante chegando à sede de uma guilda" width="1024" height="520" loading="lazy">
+</div></section>
+
+<section class="paper" id="resto"><div class="in">
+ <h2>E mais</h2>
+ <div class="two">
+  <ul><li><b>Itens e conjuntos:</b> chegaram o Anão Antigo, na campanha, e a Valquíria Soberana e a Sombra Gentil Desperta, na Criação.</li>
+  <li><b>Arte:</b> mais de mil ilustrações novas de itens, além de chefes, inimigos e áreas.</li>
+  <li><b>Correio:</b> uma caixa de mensagens para receber prêmios.</li></ul>
+  <ul><li><b>Raids em grupo:</b> os chefes têm bem menos vida. Uma raid de 10 vagas ficou com um quinto do que tinha.</li>
+  <li><b>Atributos:</b> dá para redistribuir os pontos de graça uma vez, até o nível 20.</li>
+  <li><b>Legião:</b> o ataque dela pesa menos no seu dano, de 25% para 15%.</li></ul>
+ </div>
+</div></section>
+<footer><p>Bom jogo, e contem tudo que acharem estranho.</p></footer>
+
+<script>
+{
+ const sets=[["Urso das Estepes",8,"8 peças"],["Leão Coroado",7,"7 peças"],["Lince Pardo",6,"6 peças"],["Cavaleiro Sem Terra",6,"6 peças, com montaria. É o conjunto inicial de PvP"]];
+ document.getElementById("sets").innerHTML=sets.map(([n,q,d],i)=>`<div class="set"><h3>${n}</h3><div class="gear">${Array.from({length:q},(_,k)=>`<img src="img/s${i+1}_${k+1}.webp" alt="" loading="lazy">`).join("")}</div><p>${d}</p></div>`).join("");
+}
+</script>
+</body></html>
