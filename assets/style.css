@@ -370,3 +370,21 @@ section { padding: 70px 0; }
   .nav a.hide-sm { display: none; }
   section { padding: 50px 0; }
 }
+
+/* Flagship project: one card across the whole grid */
+.feature { margin-bottom: 26px; border-radius: var(--radius); overflow: hidden; border: 2px solid #c9973a; box-shadow: var(--shadow); }
+.feature-link { display: block; color: #f5ecdb; text-decoration: none; background: #081319 url("../songs-of-solara/img/hero.webp") right center / cover no-repeat; }
+.feature-body { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px; min-height: 400px; padding: 36px; background: linear-gradient(90deg, rgba(8, 19, 25, 0.96) 30%, rgba(8, 19, 25, 0) 68%); }
+.feature-logo { width: min(400px, 100%); height: auto; }
+.feature-body p { max-width: 25em; margin: 0; font-size: 1.1rem; }
+.feature .status.beta { color: #eec46a; background: rgba(238, 196, 106, 0.14); }
+.feature-btn { padding: 12px 24px; border-radius: 999px; background: #eec46a; color: #2a1911; font-weight: 800; }
+.feature-link:hover .feature-btn { filter: brightness(1.08); }
+.store-link.alt { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+
+@media (max-width: 820px) {
+  .feature-link { background-size: auto 210px; background-position: 82% top; }
+  .feature-body { min-height: 0; padding: 180px 22px 26px; background: linear-gradient(rgba(8, 19, 25, 0) 90px, #081319 205px); }
+}
+
+.brand-name { white-space: nowrap; }

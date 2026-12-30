@@ -1,0 +1,144 @@
+/* Songs of Solara: night, gold and parchment, from the game's own art. */
+.solara {
+  --brand: #eec46a;
+  --brand-deep: #c9973a;
+  --ink: #f5ecdb;
+  --ink-soft: #c9c2b2;
+  --bg: #0b171d;
+  --surface: #13262e;
+  --line: #2b4650;
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+  font-family: Lora, Georgia, serif;
+  overflow-x: clip;
+}
+
+.solara h1, .solara h2, .solara h3 { font-family: Cinzel, Georgia, serif; text-wrap: balance; }
+.solara h2 { font-size: clamp(1.8rem, 4vw, 2.7rem); }
+.solara h3 { font-size: 1.25rem; }
+.solara p { margin: 0 0 14px; }
+.solara img { height: auto; }
+.solara .site-header { background: rgba(11, 23, 29, 0.93); }
+.solara .brand-name { font-family: Fredoka, sans-serif; }
+.solara .brand-name span { color: #ff5c82; }
+.solara .site-footer { border-top: 1px solid var(--line); }
+.solara section { scroll-margin-top: 68px; }
+
+.so-btn {
+  display: inline-block;
+  padding: 14px 30px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(#f4d488, #d9a646);
+  color: #2a1911;
+  font: 700 1.05rem Cinzel, Georgia, serif;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(217, 166, 70, 0.28);
+}
+.so-btn:hover { filter: brightness(1.08); }
+.so-btn:disabled { opacity: 0.6; cursor: wait; }
+.solara a:focus-visible, .solara button:focus-visible, .solara input:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+/* Hero */
+.solara .so-hero {
+  position: relative;
+  padding: 0;
+  min-height: min(48vw, 660px);
+  display: flex;
+  align-items: center;
+  background: #081319 url("img/hero.webp") right center / cover no-repeat;
+}
+.so-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(8, 19, 25, 0.95) 25%, rgba(8, 19, 25, 0) 65%);
+}
+.so-hero .wrap { position: relative; padding-top: 44px; padding-bottom: 44px; }
+.so-hero h1 { margin: 0 0 18px; }
+.so-hero h1 img { width: min(470px, 100%); }
+.so-hero p { max-width: 25em; font-size: 1.22rem; }
+.so-badge {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 5px 14px;
+  border: 1px solid var(--brand);
+  border-radius: 999px;
+  color: var(--brand);
+  font: 700 0.85rem Cinzel, Georgia, serif;
+  letter-spacing: 0.06em;
+}
+.so-hero .so-btn { margin-top: 8px; }
+
+.so-parchment { background: #f1e6cf; color: #2a1911; }
+.so-parchment p { color: #4a3428; }
+.so-deep { background: var(--surface); }
+.so-head { max-width: 44em; margin-bottom: 30px; }
+.so-head p { color: var(--ink-soft); font-size: 1.08rem; }
+.so-parchment .so-head p { color: #4a3428; }
+
+.so-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+.so-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px; align-items: center; }
+.so-two + .so-two { margin-top: 56px; }
+.solara figure { margin: 0; }
+.solara figure img, .so-art { width: 100%; border-radius: 10px; }
+.so-three figcaption { margin-top: 12px; }
+.so-three figcaption h3 { margin: 0 0 4px; }
+
+.so-bosses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.so-bosses figure { border: 2px solid var(--line); border-radius: 14px; overflow: hidden; background: #0f2028; }
+.so-bosses figure img { aspect-ratio: 8 / 7; object-fit: cover; border-radius: 0; }
+.so-bosses figcaption { padding: 12px 16px 16px; color: var(--ink-soft); font-size: 0.95rem; line-height: 1.45; }
+.so-bosses strong { display: block; color: var(--brand); font-family: Cinzel, Georgia, serif; font-size: 1.05rem; }
+
+.so-regions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+.so-regions img { aspect-ratio: 16 / 10; object-fit: cover; }
+.so-regions figcaption { margin-top: 8px; font: 700 0.95rem Cinzel, Georgia, serif; }
+
+/* Beta form */
+.so-beta { background: radial-gradient(circle at 50% 0, #3a2414, var(--bg) 70%); }
+.so-beta .wrap { max-width: 640px; }
+.so-form {
+  display: grid;
+  gap: 16px;
+  padding: 28px;
+  background: var(--surface);
+  border: 2px solid var(--brand-deep);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.so-form label { display: grid; gap: 6px; font-weight: 700; }
+.so-form small { font-weight: 400; color: var(--ink-soft); }
+.so-form input[type="text"], .so-form input[type="email"] {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+.so-form .so-check { display: flex; gap: 12px; align-items: flex-start; font-weight: 400; font-size: 0.95rem; }
+.so-check input { width: 20px; height: 20px; flex: none; margin-top: 3px; accent-color: var(--brand-deep); }
+.so-hp { position: absolute; left: -9999px; }
+.so-msg { margin: 0; font-weight: 700; }
+.so-msg:empty { display: none; }
+.so-msg[data-kind="ok"] { color: #8fe3a7; }
+.so-msg[data-kind="error"] { color: #ff9a9a; }
+
+.so-faq details { border-bottom: 1px solid var(--line); padding: 14px 0; }
+.so-faq summary { cursor: pointer; font-weight: 700; }
+.so-faq details p { margin: 10px 0 0; color: var(--ink-soft); }
+
+@media (max-width: 820px) {
+  .solara .so-hero { display: block; min-height: 0; background-size: auto 270px; background-position: 82% top; }
+  .so-hero::before { background: linear-gradient(rgba(8, 19, 25, 0) 120px, #081319 265px); }
+  .so-hero .wrap { padding-top: 240px; text-align: center; }
+  .so-hero h1 img { margin: 0 auto; width: min(360px, 100%); }
+  .so-three, .so-two, .so-bosses { grid-template-columns: minmax(0, 1fr); }
+  .so-two + .so-two { margin-top: 40px; }
+  .so-two > figure { order: -1; }
+  .so-regions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .so-form { padding: 20px; }
+}
