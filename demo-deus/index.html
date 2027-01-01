@@ -58,13 +58,24 @@
   #rumors i { display: block; height: 6px; margin-top: 2px; border-radius: 6px; background: #e4d4b2; overflow: hidden; }
   #rumors b { display: block; height: 100%; background: #c98a2b; }
 
-  #powers { left: 50%; bottom: 46px; translate: -50% 0; display: flex; gap: 7px; pointer-events: auto; }
-  #powers button { display: grid; grid-template-columns: auto 1fr; gap: 0 7px; align-items: center; min-width: 98px; padding: 6px 11px 7px; border: 2px solid transparent; border-radius: 12px; background: var(--shade); color: var(--paper); text-align: left; }
-  #powers kbd { grid-row: 1 / 3; font: 700 17px "Trebuchet MS", sans-serif; color: var(--gold); }
+  #powers { left: 50%; bottom: 44px; translate: -50% 0; display: flex; gap: 6px; pointer-events: auto; }
+  #powers button { display: flex; gap: 6px; align-items: center; padding: 8px 11px; border: 2px solid transparent; border-radius: 12px; background: var(--shade); color: var(--paper); font-size: 14.5px; }
+  /* especiais: coluna própria, com ícone e cor */
+  #cats { left: 12px; bottom: 12px; width: 178px; display: grid; gap: 5px; pointer-events: auto; }
+  #cats button { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 12px 0 4px; border: 2px solid #ffffff38; border-radius: 21px; background: linear-gradient(90deg, var(--c), #2c211be6 78%); color: var(--paper); font-size: 15px; text-align: left; }
+  #cats strong { flex: 1; } #cats kbd { min-width: 0; padding: 0; background: none; font: 700 16px "Trebuchet MS", sans-serif; color: var(--gold); }
+  #cats svg { width: 32px; height: 32px; padding: 5px; border-radius: 50%; background: #0000004d; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  #cats button:hover { border-color: #fff; } #cats button[aria-pressed=true] { border-color: var(--gold); box-shadow: 0 0 0 3px #ffcf4a66; } #cats button.poor { filter: grayscale(.85) brightness(.75); }
+  #cats [data-id=enchente] { --c: #2478b8; } #cats [data-id=furacao] { --c: #66707c; } #cats [data-id=nevasca] { --c: #5f9fc4; } #cats [data-id=terremoto] { --c: #96592a; } #cats [data-id=castigo] { --c: #b3241b; margin-top: 7px; }
+  #furybox { display: flex; gap: 8px; align-items: center; padding: 0 6px; color: #fff; font-size: 13px; text-shadow: 0 1px 3px #000; } #furybox .bar { flex: 1; margin: 0; background: rgba(0, 0, 0, .5); } #fury { background: #ff7a3a; }
+  #pause { padding: 1px 11px 2px; border: 2px solid var(--paper); border-radius: 99px; background: none; font-size: 13px; pointer-events: auto; }
+  .bom b { color: #a8e07c !important; } .mau b { color: #ff9a86 !important; } #powerinfo span + span { margin-left: 16px; } #powerinfo small { opacity: .85; }
+  .tag.profeta { background: #8a6416; }
+  #powers kbd { font: 700 17px "Trebuchet MS", sans-serif; color: var(--gold); }
   #powers small { font-weight: 400; font-size: 12px; }
   #powers button[aria-pressed=true] { border-color: var(--gold); background: #5a3b26; }
   #powers button.poor { opacity: .55; }
-  #hints { left: 50%; bottom: 12px; translate: -50% 0; width: max-content; max-width: 96vw; padding: 4px 14px; border-radius: 10px; background: rgba(44, 33, 27, .62); color: var(--paper); font-size: 12.5px; font-weight: 400; text-align: center; }
+  #hints { left: 50%; bottom: 12px; translate: -50% 0; width: max-content; max-width: calc(100vw - 380px); padding: 4px 14px; border-radius: 10px; background: rgba(44, 33, 27, .62); color: var(--paper); font-size: 12.5px; font-weight: 400; text-align: center; }
   #hints b { color: var(--gold); }
 
   #banner { left: 50%; top: 64px; translate: -50% 0; width: min(500px, calc(100vw - 590px)); min-width: 330px; padding: 11px 20px 13px; border-radius: 16px; text-align: center; background: var(--shade); color: var(--paper); animation: drop .35s; }
@@ -73,7 +84,7 @@
   @keyframes drop { from { translate: -50% -24px; opacity: 0; } }
   #boss { left: 50%; top: 12px; translate: -50% 0; width: min(380px, 40vw); text-align: center; color: #fff; text-shadow: 0 1px 4px #000; }
   #boss .bar { height: 12px; background: rgba(0, 0, 0, .5); } #bosshp { background: #e2503f; }
-  #toasts { display: grid; justify-items: start; gap: 5px; }
+  #toasts { position: fixed; right: 12px; bottom: 12px; display: grid; justify-items: end; gap: 5px; }
   #toasts div { max-width: 250px; padding: 6px 12px; border-radius: 10px; background: var(--shade); color: var(--paper); font-size: 14px; }
   #hud > #bubbles { inset: 0; z-index: 1; }
   .say, .hit { position: absolute; left: 0; top: 0; will-change: transform; }
@@ -92,10 +103,10 @@
   #guide small { display: block; font-weight: 400; font-size: 12.5px; } #guide strong { display: block; margin: 1px 0 3px; font-size: 18px; line-height: 1.2; }
   #guide p { margin: 0; font-size: 14px; font-weight: 400; } #guide .why { margin-top: 5px; color: #6b5440; font-size: 13px; }
   kbd { display: inline-block; min-width: 19px; padding: 0 5px; margin: 0 1px; border-radius: 5px; background: var(--ink); color: var(--paper); font: 700 12.5px/18px "Trebuchet MS", sans-serif; text-align: center; }
-  #powers kbd { min-width: 0; padding: 0; background: none; }
+  #powers kbd { order: -1; min-width: 0; padding: 0; background: none; }
   #skip { margin-top: 8px; padding: 4px 12px; border: 2px solid var(--ink); border-radius: 99px; background: none; font-size: 13px; }
   .pulse { animation: pulse 1.1s infinite alternate; } @keyframes pulse { to { box-shadow: 0 0 0 5px var(--gold); } }
-  #powerinfo { left: 50%; bottom: 108px; translate: -50% 0; width: max-content; max-width: 90vw; padding: 3px 12px; border-radius: 9px; background: rgba(44, 33, 27, .62); color: var(--paper); font-size: 13.5px; font-weight: 400; pointer-events: none; } #powerinfo b { color: var(--gold); }
+  #powerinfo { left: 50%; bottom: 92px; translate: -50% 0; width: max-content; max-width: calc(100vw - 400px); text-align: center; padding: 3px 12px; border-radius: 9px; background: rgba(44, 33, 27, .62); color: var(--paper); font-size: 13.5px; font-weight: 400; pointer-events: none; } #powerinfo b { color: var(--gold); }
   .tag { position: absolute; left: 0; top: 0; padding: 1px 8px 2px; border-radius: 7px; background: rgba(44, 33, 27, .6); color: var(--paper); font-size: 12.5px; white-space: nowrap; will-change: transform; }
   .tag.perigo { z-index: 1; background: #e2503f; color: #fff; font-size: 17px; } .tag.bicho { background: #3d3150; font-size: 14px; }
   #mark { z-index: 2; position: absolute; left: 0; top: 0; will-change: transform; }
@@ -108,7 +119,10 @@
   #card h1 { font-size: 36px; } #card p { margin: 4px 0 0; } #cardlead { font-weight: 600; }
   #cardrows { display: grid; grid-template-columns: 128px 1fr; gap: 9px 14px; margin: 15px 0; font-size: 15.5px; } #cardrows dt { color: #9c3f2b; } #cardrows dd { margin: 0; font-weight: 400; }
   #cardtip { font-size: 15px; color: #6b5440; } #cardgo { margin-top: 16px; } #cardgo + small { margin-left: 12px; font-weight: 400; }
-  @media (max-width: 1100px) { #book { width: 222px; } #banner { width: calc(100vw - 540px); } #powers button { min-width: 84px; padding: 5px 8px; } }
+  @media (max-height: 860px) { #dogmas:has(li:nth-child(6)) li:not(.lead) span { display: none; } }
+  @media (max-height: 720px) { #dogmas:has(li:nth-child(4)) li:not(.lead) span { display: none; } }
+  @media (max-width: 1100px) { #book { width: 222px; } #banner { width: calc(100vw - 540px); } #hints { font-size: 11px; padding: 4px 8px; } #toasts div { max-width: 180px; font-size: 13px; } }
+  @media (max-height: 740px) { #cats { gap: 3px; width: 160px; } #cats button { height: 33px; font-size: 14px; } #cats svg { width: 26px; height: 26px; padding: 4px; } #cats [data-id=castigo] { margin-top: 3px; } }
 </style>
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 </head>
@@ -119,7 +133,7 @@
   <div id="bubbles"><div id="mark" hidden><span></span><i></i></div></div>
   <div id="left">
   <section id="status">
-    <div id="day"></div>
+    <div class="pair"><span id="day"></span><button id="pause" type="button">Pausar</button></div>
     <div class="bar"><i id="clock"></i></div>
     <div class="pair"><span>Aldeões</span><span id="pop"></span></div>
     <div class="pair"><span>Jantar</span><span id="food"></span></div>
@@ -141,9 +155,10 @@
   <div id="banner" hidden><strong></strong><span></span></div>
   <div id="arrow" hidden></div>
   <div id="powerinfo"></div>
+  <div id="cats"><div id="furybox"><span>Fúria</span><div class="bar"><i id="fury"></i></div></div></div>
   <div id="powers"></div>
   <div id="tip" hidden><strong></strong><span></span></div>
-  <div id="hints"><b>Esquerdo</b> pega e arremessa · <b>no chão</b> levanta terra · <b>Direito</b> cava e puxa o rio · <b>WASD</b> anda · <b>Q/E</b> gira · <b>Roda</b> zoom · <b>L</b> crenças · <b>V</b> mão · <b>M</b> som</div>
+  <div id="hints"><b>Esquerdo</b> ajuda · <b>Direito</b> assusta · <b>1 a 0</b> escolhe o poder · <b>WASD</b> anda · <b>Q/E</b> gira · <b>Roda</b> zoom · <b>Esc</b> pausa e ajuda</div>
 </div>
 
 <div id="perf" hidden></div>
@@ -171,6 +186,6 @@
   <div class="row"><button id="again" class="main" type="button">Jogar de novo</button><button id="copy" class="plain" type="button">Copiar resumo do teste</button></div>
   <textarea id="report" hidden readonly></textarea>
 </div>
-<script type="module" src="./src-ce450ef/main.js"></script>
+<script type="module" src="./src-76b0ecd/main.js"></script>
 </body>
 </html>
