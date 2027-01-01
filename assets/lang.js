@@ -4,6 +4,12 @@
   var saved = null;
   try { saved = localStorage.getItem("bh-lang"); } catch (e) {}
   var browserPt = (navigator.language || "").toLowerCase().indexOf("pt") === 0;
+  // A link can force the language: ?lang=en or ?lang=pt (and the choice is remembered).
+  var asked = /[?&]lang=(en|pt)(?:&|$)/.exec(location.search);
+  if (asked) {
+    saved = asked[1];
+    try { localStorage.setItem("bh-lang", saved); } catch (e) {}
+  }
   var lang = saved || (browserPt ? "pt" : "en");
 
   function apply(l) {
