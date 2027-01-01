@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { HALF, VILLAGE } from './terrain.js';
 import { ICON, WHITE } from './fx.js';
-import { accessory } from './idols.js';
+import { prophet, accessory } from './idols.js';
 
 // mass: peso nas batidas | load: quanto pesa na mão | r: raio | half: meia altura em pé | hang: folga pendurado
 const KIND = {
@@ -48,7 +48,7 @@ export class Thing {
     this.mind = 'rest'; this.timer = rnd(4); this.goal = new THREE.Vector3(x, 0, z); this.step = rnd(6); this.arms = 0; this.speed = 0;
     this.brave = Math.random();
     this.look = 0;
-    this.burn = 0; this.char = 0; this.carry = 0; this.rumor = null; this.then = ''; this.fan = null; this.detour = 0; this.detourYaw = 0; this.fruit = 0; this.grown = 1; this.by = 'deus'; this.hitCd = 0;
+    this.burn = 0; this.char = 0; this.carry = 0; this.rumor = null; this.then = ''; this.fan = null; this.detour = 0; this.detourYaw = 0; this.fruit = 0; this.grown = 1; this.by = 'deus'; this.hitCd = 0; this.torch = 0; this.wear = 0; this.fresh = 0; this.cold = 0; this.prophet = null;
     if (kind === 'bush') { this.fruit = 3; this.color = pickOf(LEAF); }
     if (kind === 'villager') { this.skin = pickOf(SKIN); this.color = pickOf(ROBE); this.hair = pickOf(HAIR); this.hat = Math.random() < 0.3; this.pitch = rnd(1.5, 0.75); this.size = rnd(1.1, 0.9); }
     if (kind === 'tree') { this.color = pickOf(LEAF); this.pine = Math.random() < 0.45; this.size = rnd(1.25, 0.85); }
@@ -174,7 +174,7 @@ export class Things {
 
   // ---------- fogo ----------
   ignite(t) {
-    if (t.burn > 0 || !FLAMMABLE[t.kind] || t.dead || t.state === 'taken') return;
+    if (t.burn > 0 || t.torch > 0 || !FLAMMABLE[t.kind] || t.dead || t.state === 'taken') return;
     t.burn = FLAMMABLE[t.kind]; t.spread = 0.8;
     if (t.kind === 'villager') { this.sound.yelp(t.pitch, 1.4); this.flee(t, t.pos); }
     if (this.faith && this.time - (this.lastFire || -9) > 6) { this.lastFire = this.time; this.witness('fire', t.pos, 14, t, 'fire', 0.7); }
@@ -196,9 +196,22 @@ export class Things {
       if (t.kind === 'hut' && this.onLostHut) this.onLostHut(t);
     }
   }
-  /** Milagre de crescer: a coisa fica maior de verdade, inclusive no peso. */
+  /** Árvore acesa com carinho: queima devagar, não espalha e vira lugar de se aquecer. */
+  torching(t, dt) {
+    t.torch -= dt; if (t.soak > this.time || this.terrain.depth(t.pos.x, t.pos.z) > 0.4) t.torch = 0;
+    for (let i = 0; i < 2; i++) if (Math.random() < dt * 24) this.fx.emit(t.pos.x + rnd(t.r, -t.r) * 0.7, t.pos.y + rnd(t.half, 0), t.pos.z + rnd(t.r, -t.r) * 0.7, 0, rnd(2.6, 1.2), 0, rnd(1.1, 0.6), rnd(0.7, 0.35), Math.random() < 0.5 ? GOLD : FLAME, ICON.flame, 0, 0.5, -1, 0.9);
+    t.char = Math.min(0.75, t.char + dt * 0.017);
+  }
+  /** Casa (ou árvore) que não aguentou água, vento ou tremor. */
+  collapse(t) {
+    if (t.dead) return; t.dead = true; const p = t.pos;
+    this.fx.puff(p.x, p.y, p.z, 26, 6, 1.3, DUST, 1.1); this.fx.burst(p.x, p.y, p.z, 18, 7, 0.24, WOOD); this.sound.impact(130);
+    if (t.kind === 'hut' && this.onLostHut) this.onLostHut(t);
+  }
+  /** Muda o tamanho de verdade, inclusive o peso: acima de 1 cresce, abaixo encolhe. */
   enlarge(t, f) {
-    f = Math.min(f, 2.7 / t.grown); if (f < 1.02) return false;
+    f = f > 1 ? Math.min(f, 2.7 / t.grown) : Math.max(f, 0.4 / t.grown); if (Math.abs(f - 1) < 0.02) return false;
+    if (f < 1) { t.grown *= f; t.size *= f; t.r *= f; t.half *= f; t.hang *= f; t.mass *= f * f; t.load *= f; t.fruit *= f; t.squash = 0.5; t.squashV = -9; return true; }
     t.grown *= f; t.size *= f; t.r *= f; t.half *= f; t.hang *= f; t.mass *= f * f; t.load = Math.min(1.8, t.load * f);
     if (t.kind === 'bush') t.fruit = Math.min(12, t.fruit + 5);
     t.squash = -0.45; t.squashV = 9; t.pos.y += t.half * 0.2;
@@ -229,6 +242,7 @@ export class Things {
   steer(t, dt, speed, reach = 0.7) {
     const T = this.terrain;
     a.set(t.goal.x - t.pos.x, 0, t.goal.z - t.pos.z);
+    speed *= (t.fresh > this.time ? 1.35 : 1) * (t.cold > this.time ? 0.45 : 1);
     const d = a.length();
     if (d < reach) { t.speed = 0; return true; }
     if (t.detour > 0) t.detour -= dt;
@@ -271,6 +285,7 @@ export class Things {
       if (t.state === 'taken') continue;
       if (t.hitCd > 0) t.hitCd -= dt;
       if (t.burn > 0) this.burning1(t, dt);
+      if (t.torch > 0) this.torching(t, dt);
       if (t.state === 'held') for (let i = 0; i < sub; i++) this.hangFrom(t, grip, h);
       else if (t.state === 'air') for (let i = 0; i < sub && t.state === 'air'; i++) this.fly(t, h);
       else if (t.state === 'water') this.swim(t, dt);
@@ -499,6 +514,7 @@ export class Things {
     const tilt = -t.look * 0.45 * (t.state === 'idle' ? 1 : 0) + (held ? -0.3 : 0), hy = 0.53;
     up('sphere', 0, hy, 0.02, 0.27, 0.27, 0.26, t.skin, tilt);
     if (t.fan) accessory(up, t.fan, hy, this.time + t.seed * 9);
+    if (t.prophet) prophet(up, hy, this.time);
     if (t.carry > 0) for (let i = 0; i < 3; i++) up('sphere', (i - 1) * 0.13, 0.12 + (i % 2) * 0.1, 0.42, 0.11, 0.11, 0.11, BERRY);
     if (t.hat && !t.fan) { up('cone', 0, hy + 0.27, -0.03 + tilt * 0.12, 0.34, 0.3, 0.34, HORN, tilt); } else up('sphere', 0, hy + 0.09, -0.05, 0.285, 0.23, 0.265, t.hair, tilt);
     const eye = panic ? 0.062 : 0.04, ey = hy - 0.01 - tilt * 0.2;

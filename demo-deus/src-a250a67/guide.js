@@ -12,11 +12,13 @@ const s1 = (n, um, mais) => `${n} ${n === 1 ? um : mais}`;
 const COMO = {
   cow: `Segure uma vaca com o ${LEFT} e solte com o mouse em movimento.`, person: `Arremesse um aldeão. Eles aguentam.`,
   rock: 'Segure uma pedra e solte com o mouse em movimento.', tree: 'Segure uma árvore e solte com o mouse em movimento.', hut: 'Sim, dá para arremessar uma casa.',
-  bolt: `Tecla ${key(2)} e clique onde quer o raio.`, rain: `Tecla ${key(3)} e segure o ${LEFT}.`, wind: `Tecla ${key(4)} e segure o ${LEFT} perto de alguém.`, grow: `Tecla ${key(5)} e clique em uma vaca.`,
-  hill: `Tecla ${key(1)} e segure o ${LEFT} no chão vazio.`, hole: `Segure o ${RIGHT} no chão.`, river: `Segure o ${RIGHT} dentro do rio e arraste até onde quer água.`,
+  bolt: `Tecla ${key(2)} e ${RIGHT}: explode onde cair.`, rain: `Tecla ${key(3)} e segure o ${LEFT}.`, wind: `Tecla ${key(4)} e segure o ${RIGHT} perto de alguém.`, grow: `Tecla ${key(5)} e ${LEFT} em uma vaca.`,
+  spark: `Tecla ${key(2)} e ${LEFT} em uma árvore. Serve de fogueira, e o monstro não gosta.`, storm: `Tecla ${key(3)} e segure o ${RIGHT}. Casa nenhuma aguenta muito tempo.`, breeze: `Tecla ${key(4)} e segure o ${LEFT} no povo.`, shrink: `Tecla ${key(5)} e ${RIGHT} em alguém.`,
+  snow: `Com a fúria cheia, tecla ${key(8)} e clique.`, quake: `Com a fúria cheia, tecla ${key(9)} e clique.`, kill: `Tecla ${key(0)} e clique em um aldeão ou vaca. O povo vai tentar entender o motivo.`,
+  hill: `Tecla ${key(1)} e segure o ${LEFT} no chão vazio. Parado no lugar, sobe cada vez mais rápido.`, hole: `Tecla ${key(1)} e segure o ${RIGHT} no chão. Parado, afunda cada vez mais rápido.`, river: `Tecla ${key(1)}: segure o ${RIGHT} dentro do rio e arraste até onde quer água.`,
   gentle: 'Segure um aldeão e solte com o mouse parado, perto do chão.',
 };
-const ORDEM = ['grow', 'river', 'wind', 'person', 'bolt', 'hill', 'rock', 'gentle', 'tree', 'hut', 'hole'];
+const ORDEM = ['grow', 'spark', 'river', 'bolt', 'quake', 'breeze', 'wind', 'kill', 'shrink', 'snow', 'person', 'hill', 'storm', 'rock', 'gentle', 'tree', 'hut', 'hole'];
 
 const FAZENDO = { flee: 'fugindo', stare: 'espantado', cheer: 'festejando', pray: 'rezando: isso vira fé', chat: 'espalhando um boato', work: 'colhendo frutas', build: 'construindo uma casa', line: 'na fila para voar', hide: 'escondido perto do fogo', adore: 'correndo para abraçar o monstro', rest: 'descansando' };
 const INDO = { gather: 'indo colher frutas', haul: 'levando comida à despensa', pray: 'indo rezar no totem', chat: 'indo contar uma novidade', build: 'indo construir', home: 'indo para perto do fogo', line: 'querendo voar' };
@@ -29,14 +31,15 @@ export class Guide {
     Object.assign(this, { G, ui, cam, input });
     this.on = true; this.step = 0; this.wait = 0; this.now = null; this.age = 9; this.tick = 0; this.mark = null; this.skipped = false; this.flash = [];
     this.labels = {};
-    for (const id of ['fogo', 'totem', 'comida', 'obra', 'perigo', 'bicho']) { const e = document.createElement('div'); e.className = 'tag ' + id; e.hidden = true; $('bubbles').append(e); this.labels[id] = e; }
+    for (const id of ['fogo', 'totem', 'comida', 'obra', 'perigo', 'bicho', 'profeta']) { const e = document.createElement('div'); e.className = 'tag ' + id; e.hidden = true; $('bubbles').append(e); this.labels[id] = e; }
     $('skip').addEventListener('click', () => this.skip());
     this.steps = [
       { t: 'Olhe em volta', d: `Ande com ${key('W')}${key('A')}${key('S')}${key('D')} e aproxime com a <b>roda do mouse</b>.`, w: 'A vila vive sozinha. Você não dá ordens, você mexe no mundo.', ok: () => Math.hypot(cam.tx - this.c0[0], cam.tz - this.c0[1]) > 3 || Math.abs(cam.tdist - this.c0[2]) > 3 || this.cam.tyaw !== this.c0[3] },
       { t: 'Arremesse uma vaca', d: `Segure o ${LEFT} em cima dela, mova o mouse rápido e solte no meio do movimento.`, w: 'O povo nunca vê você. Só vê a vaca voando.', mark: () => this.near('cow', G.W.fire), tag: 'Arremesse esta vaca', ok: () => G.stats.arremessos > 0 },
       { t: 'Crie uma religião', d: 'Repita o mesmo gesto, jogando <b>na direção do povo</b>, até a barra <b>Estão comentando</b> encher, à direita.', w: 'Quem viu conta para os outros, e a história piora a cada conversa.', flash: ['book'], mark: () => this.again(), tag: 'De novo!', ok: () => G.faith.order.length > 0 },
       { t: 'Faça chover nas frutas', d: `Aperte ${key(3)} e segure o ${LEFT} em cima de um arbusto.`, w: 'Milagre gasta fé, e a fé volta quando o povo reza. Arbusto molhado dá mais comida.', flash: ['powers'], mark: () => this.near('bush', G.W.fire), tag: 'Chuva aqui', ok: () => (G.powers.used.chuva || 0) > 0 },
-      { t: 'Mude o terreno', d: `Segure o ${RIGHT} dentro do rio e arraste: a água vem atrás. No modo ${key(1)}, o ${LEFT} no chão vazio levanta terra.`, w: 'Água funda machuca o monstro e barranco atrasa ele.', mark: () => this.river(), tag: 'Cave daqui', ok: () => G.stats.terra > 2 },
+      { t: 'Ajudar ou assustar', d: `Cada poder tem dois lados. Aperte ${key(2)}: o ${LEFT} numa árvore acende uma fogueira, o ${RIGHT} solta um raio destruidor.`, w: 'Esquerdo ajuda e traz gratidão. Direito assusta e traz medo. Os dois dão fé.', flash: ['powers'], mark: () => this.near('tree', G.W.fire), tag: 'Teste aqui', ok: () => (G.powers.used.faisca || 0) + (G.powers.used.raio || 0) > 0 },
+      { t: 'Mude o terreno', d: `Aperte ${key(1)}. Segure o ${RIGHT} dentro do rio e arraste: a água vem atrás. O ${LEFT} no chão vazio levanta terra, e parado no lugar sobe cada vez mais rápido.`, w: 'Água funda machuca o monstro e barranco atrasa ele.', mark: () => this.river(), tag: 'Cave daqui', ok: () => G.stats.terra > 2 },
     ];
   }
   start(on) {
@@ -49,7 +52,7 @@ export class Guide {
     this.G.hold = false; $('skip').hidden = true; this.age = 99;
     this.ui.card({
       kind: 'dia', title: `O dia 1 de 3 começou`, lead: 'Agora é com você. Cada dia funciona assim:',
-      rows: [['De dia', 'O povo precisa juntar um jantar por pessoa. Ajude, atenda pedidos ou só faça bagunça.'], ['Tudo que você faz', 'vira história, e história repetida vira dogma. Cada dogma aumenta o seu limite de fé.'], ['De noite', 'O dogma mais falado do dia vira um monstro. Ele quase não sente o gesto que o criou.'], ['Se você sumir', 'O povo duvida de você, e a dúvida deixa o monstro mais forte.']],
+      rows: [['De dia', 'O povo precisa juntar um jantar por pessoa. Ajude, atenda pedidos ou só faça bagunça.'], ['Tudo que você faz', 'vira história, e história repetida vira dogma. Cada dogma aumenta o seu limite de fé.'], ['Os profetas', 'Cada dogma tem um aldeão que vive convertendo os outros. Não gostou da crença? O castigo, tecla 0, resolve.'], ['De noite', 'O dogma mais falado do dia vira um monstro. Ele quase não sente o gesto que o criou.'], ['Se você sumir', 'O povo duvida de você, e a dúvida deixa o monstro mais forte.']],
       tip: 'O quadro à esquerda sempre sugere o que fazer. Você pode ignorar.', button: 'Começar o dia',
     });
   }
@@ -78,13 +81,13 @@ export class Guide {
     const { G } = this, { W, faith: F, rival: R } = G, lead = F.ranking()[0], out = [];
     const add = (k, u, t, d, w, mark, tag, flash) => out.push({ k, u, t, d, w, mark, tag, flash });
     const fire = W.list.find((t) => t.burn > 0 && t.kind === 'hut') || W.list.find((t) => t.burn > 0 && t.kind !== 'villager' && W.list.some((h) => h.kind === 'hut' && Math.hypot(h.pos.x - t.pos.x, h.pos.z - t.pos.z) < h.r + t.r + 2.5));
-    if (fire) add('fogo', 90, 'Fogo perto das casas!', `Aperte ${key(3)} e segure a chuva em cima.`, 'Casa queimada não abriga ninguém, e sem casa não chega gente nova.', fire, 'Apague');
-    if (!W.fireLit) add('fogueira', G.night ? 80 : 60, 'A fogueira apagou', G.T.depth(W.fire.x, W.fire.z) > 0.08 ? 'Tire a água: cave um canal para ela escorrer. Depois um raio acende de novo.' : `Solte um raio nela com ${key(2)}, ou espere o povo reacender.`, 'É a fogueira que segura o monstro à noite.', { pos: W.fire }, 'Fogueira apagada');
+    if (fire) add('fogo', 90, 'Fogo perto das casas!', `Aperte ${key(3)} e segure a garoa (${LEFT}) em cima.`, 'Casa queimada não abriga ninguém, e sem casa não chega gente nova.', fire, 'Apague');
+    if (!W.fireLit) add('fogueira', G.night ? 80 : 60, 'A fogueira apagou', G.T.depth(W.fire.x, W.fire.z) > 0.08 ? 'Tire a água: cave um canal para ela escorrer. Depois uma faísca acende de novo.' : `Solte uma faísca nela com ${key(2)} e ${LEFT}, ou espere o povo reacender.`, 'É a fogueira que segura o monstro à noite.', { pos: W.fire }, 'Fogueira apagada');
     if (G.night) {
       if (R && !R.dying) {
         const act = R.act, no = RESISTE[act], n = R.taken.length;
         const arma = act === 'rock' ? 'cow' : 'rock', alvo = this.near(arma, R.pos) || this.near('tree', R.pos);
-        const how = act === 'bolt' ? 'Arremesse pedras, vacas ou árvores nele.' : `Arremesse ${arma === 'rock' ? 'pedras' : 'vacas'} nele, ou use o raio ${key(2)}.`;
+        const how = act === 'bolt' ? 'Arremesse pedras, vacas ou árvores nele.' : `Arremesse ${arma === 'rock' ? 'pedras' : 'vacas'} nele, ou use o raio: ${key(2)} e ${RIGHT}.`;
         if (n) add('engolido', 70, `Ele engoliu ${s1(n, 'aldeão', 'aldeões')}!`, `${how} Cada pancada forte solta alguém.`, 'Quem estiver dentro dele ao amanhecer não volta.', R, 'Acerte aqui');
         else add('luta', 50, 'Proteja a vila', `${how}${no ? ` Ele quase não sente ${no}.` : ''}`, 'Círculo vermelho no chão é onde ele vai atacar: tire as pessoas de lá.', alvo, 'Use isto');
       } else add('paz', 20, 'O monstro caiu', 'Respire. Logo amanhece.', 'O povo está comemorando perto do totem.');
@@ -96,6 +99,8 @@ export class Guide {
     const falta = G.pop - Math.floor(G.food), bush = this.near('bush', W.fire, (b) => b.fruit >= 1 && Math.hypot(b.pos.x - W.fire.x, b.pos.z - W.fire.z) > 9);
     if (falta > 0 && G.t > 30) add('comida', G.t > 55 ? 58 : 40, `Faltam ${falta} para o jantar`, bush ? 'Pegue um arbusto com frutas e solte perto da fogueira.' : `Faça chover nos arbustos com ${key(3)} para dar mais frutas.`, 'Com fome, o povo perde a gratidão e alguns vão embora.', bush || this.near('bush', W.fire), bush ? 'Leve para a fogueira' : 'Chuva aqui', ['status']);
     if (G.idle > 16) add('duvida', 45, 'O povo está duvidando de você', 'Faça qualquer coisa perto deles: arremesse, chova, cresça uma vaca.', 'A dúvida deixa o monstro da noite mais forte.', { pos: W.fire }, 'Faça algo por aqui', ['status']);
+    const pf = lead && G.prophetOf(lead); if (pf && !G.stats.castigos && F.order.length > 1) add('profeta', 30, 'Este é o profeta da crença mais forte', `Ele vive convertendo os outros a <b>${DOGMA[lead].nome}</b>. Se quiser acabar com ela, ${key(0)} e clique nele.`, 'Ou deixe ele pregar: o monstro da noite terá esta cara.', pf, 'Profeta');
+    if (G.cats.fury >= 100 && G.stats.tempo > 100 && !['enchente', 'furacao', 'nevasca', 'terremoto'].some((k) => G.powers.used[k])) add('furia', 25, 'Sua fúria está cheia', `Solte uma catástrofe, na coluna da esquerda: ${key(6)} enchente, ${key(7)} furacão, ${key(8)} nevasca ou ${key(9)} terremoto.`, 'Assusta muito, destrói bastante e também atinge o monstro.', null, '', ['cats']);
     const nx = F.next()[0];
     if (nx && nx.k > 0.55) add('quase' + nx.act, 35, `Quase um dogma: ${nx.act === 'fire' ? 'o fogo' : DOGMA[nx.act].gesto}`, 'Repita para virar crença, ou faça outra coisa se não quer isso na religião.', `Como monstro, ele ${IMITA[nx.act]}.`, null, '', ['book']);
     const novo = ORDEM.find((a) => !F.total[a]);
@@ -159,17 +164,20 @@ export class Guide {
     if (G.site) this.put(L.obra, G.site.x, T.height(G.site.x, G.site.z) + 2.9, G.site.z, `Casa nova: ${Math.round(Math.min(1, G.site.k) * 100)}%`, cam);
     if (R && R.tele) this.put(L.perigo, R.tele.x, T.height(R.tele.x, R.tele.z) + 2.4, R.tele.z, 'Ataque aqui!', cam);
     if (R && !R.dying && this.mark !== R) this.put(L.bicho, R.pos.x, R.pos.y + 5.2 * R.size, R.pos.z, `${R.nome}${R.taken.length ? `, ${s1(R.taken.length, 'engolido', 'engolidos')}` : ''}`, cam);
+    const ld = G.faith.ranking()[0], pf = ld && G.prophetOf(ld); if (pf && pf !== this.mark && pf.state !== 'taken') this.put(L.profeta, pf.pos.x, pf.pos.y + 1.7 * pf.grown, pf.pos.z, `Profeta: ${DOGMA[ld].nome}`, cam);
     const t = this.mark;
     if (t && t.pos && !t.dead && t.state !== 'held' && t.state !== 'taken') this.put(m, t.pos.x, t.pos.y + (t === R ? 6.1 * R.size : (t.half || 0.8) + 0.9), t.pos.z, this.tag || 'Aqui', cam, true);
     // o que está debaixo do cursor
     const h = i.held || i.hover; let a = '', b = '';
     if (i.held) { a = i.held.kind === 'bush' ? 'Solte perto da fogueira: vira comida' : 'Mova e solte: arremessa'; b = i.held.kind === 'bush' ? 'Precisa ter frutas.' : 'Parado e perto do chão: pousa com carinho.'; }
     else if (h && h.kind === 'villager') {
-      const ask = G.ask && G.ask.who === h; a = ask ? 'Aldeão com um pedido' : `Aldeão ${h.stun > 0 ? 'tonto' : h.mind === 'go' ? INDO[h.then] || 'passeando' : FAZENDO[h.mind] || 'passeando'}`;
-      b = h.fan ? `Devoto: ${DOGMA[h.fan].nome}.` : h.rumor ? `Anda falando de ${h.rumor.act === 'fire' ? 'fogo' : DOGMA[h.rumor.act].gesto}.` : 'Ainda não acredita em nada.';
+      const ask = G.ask && G.ask.who === h; a = h.prophet ? `Profeta de ${DOGMA[h.prophet].nome}` : ask ? 'Aldeão com um pedido' : `Aldeão ${h.stun > 0 ? 'tonto' : h.mind === 'go' ? INDO[h.then] || 'passeando' : FAZENDO[h.mind] || 'passeando'}`;
+      b = h.prophet ? 'Passa o dia convertendo os outros.' : h.fan ? `Devoto: ${DOGMA[h.fan].nome}.` : h.rumor ? `Anda falando de ${h.rumor.act === 'fire' ? 'fogo' : DOGMA[h.rumor.act].gesto}.` : 'Ainda não acredita em nada.';
     } else if (h && h.kind === 'bush') { const n = Math.floor(h.fruit); a = n ? `Arbusto com ${s1(n, 'fruta', 'frutas')}` : 'Arbusto vazio'; b = n ? `Leve até a fogueira: vale ${n * 2} de comida.` : 'Chuva faz dar frutas mais rápido.'; }
     else if (h) [a, b] = COISA[h.kind] || ['', ''];
-    if (a && i.power === 'crescer' && !i.held) b = h.grown >= 2.6 ? 'Já está no tamanho máximo.' : 'Clique para aumentar. Gasta 12 de fé.';
+    if (h && !i.held && i.power === 'tamanho') b = 'Esquerdo aumenta, direito encolhe.';
+    if (h && !i.held && i.power === 'raio') b = h.kind === 'tree' || h.kind === 'bush' ? 'Esquerdo acende uma fogueira, direito explode.' : 'Direito explode aqui.';
+    if (h && !i.held && i.power === 'castigo') b = h.kind !== 'villager' && h.kind !== 'cow' ? 'O castigo só pega aldeões e vacas.' : h.prophet ? 'Clique para matar. A crença dele morre junto.' : h.fan ? 'Clique para matar. A crença dele enfraquece.' : 'Clique para matar.';
     if (a) { tip.hidden = false; const txt = a + '|' + b; if (tip._t !== txt) { tip._t = txt; tip.firstElementChild.textContent = a; tip.lastElementChild.textContent = b; } tip.style.transform = `translate(${mouse.x > innerWidth - 300 ? mouse.x - 282 : mouse.x + 22}px,${Math.min(mouse.y + 22, innerHeight - 150)}px)`; }
   }
 }

@@ -4,6 +4,7 @@ import { Faith, DOGMA } from './faith.js';
 import { Rival, IMITA, RESISTE } from './rival.js';
 import { Powers } from './powers.js';
 import { Asks } from './asks.js';
+import { Disasters } from './disasters.js';
 import { live } from './people.js';
 import { idol, plainLog } from './idols.js';
 import { ICON } from './fx.js';
@@ -17,14 +18,14 @@ export class Game {
   constructor(W, T, fx, sound, ui) {
     Object.assign(this, { W, T, fx, sound, ui });
     this.faith = W.faith = new Faith();
-    this.powers = new Powers(this); this.asks = new Asks(this); this.ask = null; this.aim = new THREE.Vector3();
+    this.powers = new Powers(this); this.asks = new Asks(this); this.cats = new Disasters(this); this.ask = null; this.aim = new THREE.Vector3();
     this.hold = false; this.paused = false; this.idle = 0; this.doubt = 0; this.entregas = 0;   // hold: o relógio espera a introdução
     this.day = 1; this.t = 0; this.night = false; this.dusk = false; this.dark = 0; this.food = 12; this.site = null; this.siteCd = 25; this.rival = null; this.over = false; this.running = false;
     this.totem = new THREE.Vector3(W.fire.x, 0, W.fire.z - 3.6); this.newSeg = 0;
-    this.stats = { arremessos: 0, perdidos: 0, embora: 0, nascidos: 0, casasPerdidas: 0, rivais: 0, tempo: 0, terra: 0 }; this.freeze = () => {};
+    this.stats = { arremessos: 0, perdidos: 0, embora: 0, nascidos: 0, casasPerdidas: 0, rivais: 0, tempo: 0, terra: 0, castigos: 0, hereges: 0 }; this.freeze = () => {};
     this.saidAt = -9; this.pop = W.villagers().length;
     W.brain = (t, dt) => live(W, t, dt, this);
-    W.onLostHut = () => { this.stats.casasPerdidas++; ui.toast('Uma casa virou cinza.', 3, 'hut'); this.faith.feel(-4, 5); };
+    W.onLostHut = (h) => { this.stats.casasPerdidas++; ui.toast(h && h.char > 0.5 ? 'Uma casa virou cinza.' : 'Uma casa desabou.', 5, 'hut'); this.faith.feel(-4, 5); };
     W.onSettle = (t) => {
       if (t.kind === 'bush' && t.fruit >= 1 && Math.hypot(t.pos.x - W.fire.x, t.pos.z - W.fire.z) < 9) {
         const n = Math.floor(t.fruit); t.fruit -= n; this.entregas++; this.addFood(n * 2); this.faith.feel(5, 0); ui.toast(`Comida entregue em domicílio: +${n * 2}.`);
@@ -40,16 +41,41 @@ export class Game {
       this.say(t[(Math.random() * t.length) | 0], this.faith.has(act) ? ['Glória!', 'De novo! De novo!', 'Está escrito!'][(Math.random() * 3) | 0] : D.viu[(Math.random() * D.viu.length) | 0], 2.6);
     };
     this.faith.onBirth = (act) => {
-      const D = DOGMA[act]; this.newSeg = 1;
+      const D = DOGMA[act]; this.newSeg = 1; this.anoint(act);
       ui.birth(D, act); sound.birth(); this.faith.gain(18);
       for (const t of W.villagers()) {
         if (t.state !== 'idle' || t.stun > 0) continue;
-        if (Math.random() < 0.55) t.fan = act;
+        if (!t.prophet && Math.random() < 0.55) t.fan = act;
         if (!this.night) { W.setMind(t, 'cheer', 2.5 + Math.random() * 2, this.totem); fx.icon(t.pos.x, t.pos.y + 1.5, t.pos.z, ICON.star, GOLD, 0.9); }
       }
       const y = T.height(this.totem.x, this.totem.z) + this.faith.order.length * 1.25;
       for (let i = 0; i < 40; i++) { const a = Math.random() * 6.283; fx.emit(this.totem.x, y + 1, this.totem.z, Math.cos(a) * 5, Math.random() * 6, Math.sin(a) * 5, 0.35, 1, GOLD, ICON.flame, 7, 1); }
     };
+  }
+  /** Todo dogma tem um profeta, que passa o dia convertendo os outros. */
+  anoint(act) {
+    const W = this.W, l = W.villagers().filter((t) => !t.prophet && !t.dead && t.state !== 'taken'); if (!l.length) return null;
+    const t = l.find((t) => t.fan === act) || l[(Math.random() * l.length) | 0]; t.prophet = act; t.fan = act; return t;
+  }
+  prophetOf(act) { return this.W.list.find((t) => t.prophet === act && !t.dead); }
+  /** O povo tenta entender por que o deus matou. */
+  killed(t) {
+    const { W, ui, faith } = this; this.stats.castigos++; faith.feel(-4, 9); this.idle = 0;
+    W.witness('terror', t.pos, 18, t, 'kill');
+    const near = W.villagers().filter((o) => o !== t && !o.dead && o.state === 'idle').sort((a, b) => a.pos.distanceTo(t.pos) - b.pos.distanceTo(t.pos)), say = (i, s) => { if (near[i]) this.say(near[i], s, 5); };
+    if (t.kind === 'cow') {
+      if (faith.has('cow')) { faith.feel(-6, 8); say(0, 'Ele matou um anjo!'); ui.toast('Matar vaca é sacrilégio para quem crê na Vaca Voadora: mais medo, menos gratidão.', 6); }
+      else say(0, 'O que a vaca fez?');
+      return;
+    }
+    const act = t.fan;
+    if (t.prophet && faith.has(t.prophet)) {
+      const a = t.prophet, D = DOGMA[a]; faith.drop(a); this.stats.hereges++;
+      for (const o of W.villagers()) { if (o.fan === a) o.fan = null; if (o.prophet === a) o.prophet = null; if (o.rumor && o.rumor.act === a) o.rumor = null; }
+      ui.banner(`Crença abandonada: ${D.nome}`, 'O profeta vivia falando disso, e o deus matou ele. Ninguém mais quer acreditar.', 7, 'noite');
+      say(0, 'Ele só falava nisso... e o deus matou ele!'); say(1, 'Eu NUNCA acreditei nisso. Nunca!');
+    } else if (act && faith.has(act)) { faith.weaken(act, 0.65); say(0, 'Ele acreditava... e morreu!'); ui.toast(`Morreu um devoto: a crença ${DOGMA[act].nome} perdeu força.`, 6); }
+    else say(0, 'O que será que ele fez?');
   }
   pay(n) { if (this.faith.spend(n)) return true; this.ui.toast('Falta fé. O povo precisa rezar mais.'); this.ui.shakeFaith(); return false; }
   say(t, text, time) { this.ui.say(t, text, time); }
@@ -116,6 +142,7 @@ export class Game {
     const room = this.huts * 4 - this.pop, born = this.doubt > 50 ? 0 : Math.max(0, Math.min(3, room, 1 + Math.floor(this.food / 6)));
     for (let i = 0; i < born; i++) { const a = Math.random() * 6.283; W.spawn('villager', W.fire.x + Math.cos(a) * 3, W.fire.z + Math.sin(a) * 3); }
     this.stats.nascidos += born; this.pop += born;
+    for (const a of this.faith.order) if (!this.prophetOf(a)) this.anoint(a);   // se o profeta se perdeu na noite, surge outro
     this.doubt *= 0.5; this.idle = 0; ui.dawnCard(this, { won, lost, born, room, gone });
     this.sound.birth();
   }
@@ -125,12 +152,12 @@ export class Game {
     const { W, T, faith } = this;
     if (!this.running || this.over || this.paused) return;
     this.stats.tempo += dt; if (!this.hold) this.t += dt;
-    this.asks.update(dt);
+    this.asks.update(dt); this.cats.update(dt);
     const men = W.list.filter((t) => t.kind === 'villager'); this.pop = men.length;
     faith.update(dt, men.filter((t) => t.state === 'idle' && t.stun <= 0 && t.mind === 'pray').length);
     if (this.newSeg > 0) this.newSeg = Math.max(0, this.newSeg - dt * 1.6);
     for (const t of W.list) if (t.kind === 'bush' && t.fruit < 3) t.fruit += dt * 0.014;
-    // fogueira apaga na água e o povo reacende quando seca
+    // fogueira apaga nA água apagou a fogueira! e o povo reacende quando seca
     if (T.depth(W.fire.x, W.fire.z) > 0.08) { if (W.fireLit) { W.fireLit = false; this.ui.toast('A água apagou a fogueira!'); } W.fireWet = 9; }
     else if (!W.fireLit && (W.fireWet -= dt) < 0) { W.fireLit = true; this.ui.toast('O povo reacendeu a fogueira.'); }
     if (!this.night) {
@@ -170,6 +197,6 @@ export class Game {
       if (k > 0.5) B.add('cone', null, h.x, hy + 2.2, h.z, 1.9 * (k - 0.1), 1.1, 1.9 * (k - 0.1), WOOD);
     }
     if (this.rival) this.rival.draw(B, time);
-    this.powers.draw(B, time);
+    this.powers.draw(B, time); this.cats.draw(B, time);
   }
 }

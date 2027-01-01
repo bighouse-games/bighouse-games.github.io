@@ -7,7 +7,8 @@ export const SIZE = 100;         // tamanho do mundo
 export const D = SIZE / N;       // tamanho da célula
 export const HALF = SIZE / 2;
 const COUNT = V * V;
-const MIN_H = -5, MAX_H = 17;
+const BL = 8, BN = Math.ceil(V / BL), CALM = 0.006;   // blocos da água: lado, quantos por eixo, vazão que conta como parada
+const MIN_H = -9, MAX_H = 26;
 
 export const VILLAGE = { x: 10, z: 8 };
 export const SPRING = { x: -19, z: -19 };
@@ -45,7 +46,8 @@ function riverBed(x, z) {
 }
 
 export class Terrain {
-  constructor() {
+  constructor(leve) {
+    this.leve = leve;
     this.h = new Float32Array(COUNT);      // altura do solo
     this.w = new Float32Array(COUNT);      // lâmina d'água
     this.qx = new Float32Array(COUNT);     // vazão entre i e i+1
@@ -57,6 +59,7 @@ export class Terrain {
     this.box = null;                       // região onde a terra ainda escorrega
     this.boxTime = 0;
     this.dirty = true;
+    this.peak = new Float32Array(BN * BN); this.span = []; this.beat = 0; this.stale = 0;
     this.acc = 0;
     this.tick = 0;
     this.generate();
@@ -149,6 +152,7 @@ export class Terrain {
   }
 
   touch(a) {
+    this.wake(a);
     this.dirty = true;
     this.boxTime = 1.6;
     const p = 6, b = this.box;
@@ -180,7 +184,7 @@ export class Terrain {
   }
 
   pour(x, z, r, amount) {
-    const a = this.area(x, z, r);
+    const a = this.area(x, z, r); this.wake(a);
     for (let gz = a[2]; gz <= a[3]; gz++) for (let gx = a[0]; gx <= a[1]; gx++) {
       const dx = gx * D - HALF - x, dz = gz * D - HALF - z;
       const q = 1 - (dx * dx + dz * dz) / (r * r);
@@ -220,6 +224,23 @@ export class Terrain {
   }
 
   // ---------- água ----------
+  /** Acorda a água de uma região mexida por fora (terra, chuva). */
+  wake(a) { for (let z = a[2] / BL | 0; z <= (a[3] / BL | 0); z++) for (let x = a[0] / BL | 0; x <= (a[1] / BL | 0); x++) this.peak[z * BN + x] = 1; }
+  /** Trechos de linha [z, x0, x1) a calcular neste passo. */
+  spans(full) {
+    const P = this.peak, S = this.span; S.length = 0;
+    for (let bz = 0; bz < BN; bz++) {
+      const on = [];
+      for (let bx = 0; bx < BN; bx++) {
+        let m = full; for (let b = Math.max(0, bz - 1); !m && b <= Math.min(BN - 1, bz + 1); b++) for (let a = Math.max(0, bx - 1); a <= Math.min(BN - 1, bx + 1); a++) if (P[b * BN + a] > CALM) { m = true; break; }
+        if (!m) continue;
+        const x0 = bx * BL, x1 = Math.min(V, x0 + BL), l = on.length; if (l && on[l - 1] === x0) on[l - 1] = x1; else on.push(x0, x1);
+      }
+      for (let z = bz * BL; z < Math.min(V, bz * BL + BL); z++) for (let j = 0; j < on.length; j += 2) S.push(z, on[j], on[j + 1]);
+    }
+    for (let i = 0; i < P.length; i++) if (!full && P[i] > CALM) P[i] = 0; else if (full) P[i] = 0;
+    return S;
+  }
   stepWater(dt) {
     const { h, w, qx, qz, k } = this, g = 9.8, fr = g * 0.0036;
     // nascente
@@ -236,29 +257,40 @@ export class Terrain {
       const top = 1.25 * dep * Math.sqrt(g * dep);
       return n > top ? top : n < -top ? -top : n;
     };
-    for (let z = 0; z < V; z++) for (let x = 0, i = z * V; x < V; x++, i++) {
-      if (x < N) qx[i] = face(qx[i], x > 0 ? qx[i - 1] : 0, qx[i + 1], i, i + 1);
-      if (z < N) qz[i] = face(qz[i], z > 0 ? qz[i - V] : 0, qz[i + V], i, i + V);
+    // só os blocos onde a água corre (e os vizinhos); de 30 em 30 passos, o mapa inteiro
+    const full = this.beat++ % 30 === 0, S = this.spans(full), L = S.length, peak = this.peak, s = dt / D;
+    for (let n = 0; n < L; n += 3) {
+      const z = S[n], x1 = S[n + 2], zb = (z / BL | 0) * BN;
+      for (let x = S[n + 1], i = z * V + x; x < x1; x++, i++) {
+        const a = x < N ? (qx[i] = face(qx[i], x > 0 ? qx[i - 1] : 0, qx[i + 1], i, i + 1)) : 0;
+        const b = z < N ? (qz[i] = face(qz[i], z > 0 ? qz[i - V] : 0, qz[i + V], i, i + V)) : 0;
+        const m = Math.max(a < 0 ? -a : a, b < 0 ? -b : b), c = zb + (x / BL | 0); if (m > peak[c]) peak[c] = m;
+      }
     }
     // ninguém entrega mais água do que tem
-    const s = dt / D;
-    for (let z = 0; z < V; z++) for (let x = 0, i = z * V; x < V; x++, i++) {
-      let out = 0;
-      if (x < N && qx[i] > 0) out += qx[i];
-      if (x > 0 && qx[i - 1] < 0) out -= qx[i - 1];
-      if (z < N && qz[i] > 0) out += qz[i];
-      if (z > 0 && qz[i - V] < 0) out -= qz[i - V];
-      out *= s;
-      k[i] = out > w[i] ? w[i] / out : 1;
+    for (let n = 0; n < L; n += 3) {
+      const z = S[n], x1 = S[n + 2];
+      for (let x = S[n + 1], i = z * V + x; x < x1; x++, i++) {
+        let out = 0;
+        if (x < N && qx[i] > 0) out += qx[i];
+        if (x > 0 && qx[i - 1] < 0) out -= qx[i - 1];
+        if (z < N && qz[i] > 0) out += qz[i];
+        if (z > 0 && qz[i - V] < 0) out -= qz[i - V];
+        out *= s;
+        k[i] = out > w[i] ? w[i] / out : 1;
+      }
     }
-    for (let z = 0; z < V; z++) for (let x = 0, i = z * V; x < V; x++, i++) {
-      if (x < N && qx[i] !== 0) { const q = (qx[i] *= qx[i] > 0 ? k[i] : k[i + 1]) * s; w[i] -= q; w[i + 1] += q; }
-      if (z < N && qz[i] !== 0) { const q = (qz[i] *= qz[i] > 0 ? k[i] : k[i + V]) * s; w[i] -= q; w[i + V] += q; }
+    for (let n = 0; n < L; n += 3) {
+      const z = S[n], x1 = S[n + 2];
+      for (let x = S[n + 1], i = z * V + x; x < x1; x++, i++) {
+        if (x < N && qx[i] !== 0) { const q = (qx[i] *= qx[i] > 0 ? k[i] : k[i + 1]) * s; w[i] -= q; w[i + 1] += q; }
+        if (z < N && qz[i] !== 0) { const q = (qz[i] *= qz[i] > 0 ? k[i] : k[i + V]) * s; w[i] -= q; w[i + V] += q; }
+      }
     }
     // poças secam; a borda do mapa é mar aberto
-    for (let i = 0; i < COUNT; i++) {
+    if (full) for (let i = 0; i < COUNT; i++) {
       if (w[i] < 0) w[i] = 0;
-      if (h[i] > 0 && w[i] > 0) w[i] = Math.max(0, w[i] - 0.006 * dt);
+      if (h[i] > 0 && w[i] > 0) w[i] = Math.max(0, w[i] - 0.006 * dt * 30);
     }
     for (let i = 0; i < V; i++) for (let b = 0; b < 2; b++) {
       for (const j of [b * V + i, (N - b) * V + i, i * V + b, i * V + N - b]) w[j] = Math.max(0, -h[j]);
@@ -267,11 +299,11 @@ export class Terrain {
 
   // ---------- malhas ----------
   buildMeshes() {
-    const idx = new Uint32Array(N * N * 6);
+    const e = this.leve ? 2 : 1, idx = new Uint32Array(N * N * 6 / (e * e));   // no modo leve, malha com metade dos pontos por lado
     let p = 0;
-    for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
-      const a = z * V + x, b = a + 1, c = a + V, d = c + 1;
-      if ((x + z) & 1) idx.set([a, c, b, b, c, d], p); else idx.set([a, c, d, a, d, b], p);
+    for (let z = 0; z < N; z += e) for (let x = 0; x < N; x += e) {
+      const a = z * V + x, b = a + e, c = a + V * e, d = c + e;
+      if ((x + z) / e & 1) idx.set([a, c, b, b, c, d], p); else idx.set([a, c, d, a, d, b], p);
       p += 6;
     }
     const index = new THREE.BufferAttribute(idx, 1);
@@ -286,20 +318,27 @@ export class Terrain {
     }
     g.setAttribute('position', this.aPos); g.setAttribute('normal', this.aNor); g.setAttribute('aMat', this.aMat);
     g.setIndex(index); g.boundingSphere = bounds;
-    const mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    const mat = new THREE.MeshLambertMaterial({ color: 0xffffff }); if (this.leve) mat.defines = { LEVE: 1 };
+    this.snow = { value: new THREE.Vector4(0, 0, 1, 0) };   // x, z, raio, quanto
+    const snow = this.snow;
     mat.onBeforeCompile = (s) => {
+      s.uniforms.uSnow = snow;
       s.vertexShader = s.vertexShader
         .replace('#include <common>', '#include <common>\nattribute vec2 aMat; varying vec2 vMat; varying vec3 vP; varying vec3 vN2;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat = aMat; vP = position; vN2 = normal;');
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', `#include <common>
-          varying vec2 vMat; varying vec3 vP; varying vec3 vN2;
+          uniform vec4 uSnow; varying vec2 vMat; varying vec3 vP; varying vec3 vN2;
           float h2(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
           float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
             return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }
           vec3 C(float r,float g,float b){ return pow(vec3(r,g,b), vec3(2.2)); }`)
         .replace('#include <color_fragment>', `#include <color_fragment>
+          #ifdef LEVE
+          float big = vn(vP.xz*.22), med = big, fin = .5;
+          #else
           float big = vn(vP.xz*.22), med = vn(vP.xz*.9+7.), fin = vn(vP.xz*4.);
+          #endif
           float j = (med-.5)*.6 + (fin-.5)*.12;
           vec3 col = mix(C(.41,.58,.30), C(.60,.70,.37), smoothstep(.35,.7,big+j*.4));
           col *= .97 + .05*fin;
@@ -307,6 +346,7 @@ export class Terrain {
           float steep = normalize(vN2).y;
           col = mix(C(.52,.48,.46)*(.82+.3*med), col, smoothstep(.66,.76, steep + j*.1));
           col = mix(col, C(.93,.93,.95), smoothstep(10.5,11.3, vP.y + j*2.));
+          col = mix(col, C(.92,.95,.99), uSnow.w * (1. - smoothstep(uSnow.z*.72, uSnow.z, distance(vP.xz, uSnow.xy) + j*5.)));
           float dirt = smoothstep(.22,.5, vMat.x + j*.35);
           col = mix(col, mix(C(.46,.30,.20), C(.60,.41,.27), smoothstep(.3,.75,fin*.6+med*.4)), dirt);
           col *= 1. - .38*smoothstep(.1,.9, vMat.y);
@@ -321,7 +361,7 @@ export class Terrain {
     wg.setAttribute('position', this.wPos); wg.setAttribute('aDat', this.wDat); wg.setAttribute('aSlope', this.wSlope);
     wg.setIndex(index); wg.boundingSphere = bounds;
     this.waterMat = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false,
+      transparent: true, depthWrite: false, defines: this.leve ? { LEVE: 1 } : {},
       uniforms: {
         uT: { value: 0 }, uSun: { value: new THREE.Vector3(0.5, 0.7, 0.3).normalize() },
         uSky: { value: new THREE.Color(0xbfe3f2) }, uFog: { value: new THREE.Vector2(90, 260) }, uFlash: { value: 0 }, uNight: { value: 0 },
@@ -341,7 +381,12 @@ export class Terrain {
           float d=vD.x; if(d<=0.) discard;
           vec2 v=vD.yz; float sp=length(v);
           vec2 p=vP.xz*1.3+vec2(uT*.12,uT*.07);
+          
+          #ifdef LEVE
+          float n=fl(p,v), nx=n, nz=n;
+          #else
           float n=fl(p,v), nx=fl(p+vec2(.35,0.),v), nz=fl(p+vec2(0.,.35),v);
+          #endif
           vec3 N=normalize(vec3(-vS.x+(n-nx)*.9, 1., -vS.y+(n-nz)*.9));
           vec3 E=normalize(cameraPosition-vP);
           float deep=1.-exp(-d*.75);
@@ -433,9 +478,10 @@ export class Terrain {
     this.acc = Math.min(this.acc + dt, 2 / 60);   // em máquina lenta a água desacelera, não trava o jogo
     let stepped = false;
     while (this.acc >= 1 / 60) { this.stepWater(1 / 60); this.acc -= 1 / 60; stepped = true; }
-    if (stepped) this.uploadWater();
+    // a forma da água vai à placa em passos alternados; o brilho e a correnteza seguem a cada quadro
+    if (stepped && (this.dirty || ++this.stale > 1)) { this.stale = 0; this.uploadWater(); }
     if (this.box) {
-      this.relax();
+      this.wake(this.box); this.relax();
       if ((this.boxTime -= dt) <= 0) this.box = null;
     }
     if (++this.tick % 8 === 0) {

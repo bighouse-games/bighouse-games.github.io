@@ -5,13 +5,14 @@ import { GOLD } from './things.js';
 
 const key = (k) => `<kbd>${k}</kbd>`, pick = (l) => l[(Math.random() * l.length) | 0];
 const TIPOS = {
-  rain: (G) => { const b = pick(G.bushes(22).filter((b) => b.fruit < 2.5)); return b && { fala: 'Minhas frutas estão com sede!', how: `Faça chover no arbusto: ${key(3)} e segure.`, tag: 'Chuva aqui', at: b, ok: () => b.soak > G.W.time }; },
-  grow: (G) => { const c = pick(G.W.list.filter((t) => t.kind === 'cow' && t.state === 'idle' && t.grown < 2)); return c && { fala: 'Queria uma vaca maior!', how: `Aumente a vaca: ${key(5)} e clique nela.`, tag: 'Aumente', at: c, n: c.grown, ok() { return c.grown > this.n + 0.1; } }; },
+  rain: (G) => { const b = pick(G.bushes(22).filter((b) => b.fruit < 2.5)); return b && { fala: 'Minhas frutas estão com sede!', how: `Garoa no arbusto: ${key(3)} e segure o <b>botão esquerdo</b>.`, tag: 'Chuva aqui', at: b, ok: () => b.soak > G.W.time }; },
+  spark: (G) => { const b = pick(G.W.list.filter((t) => t.kind === "tree" && t.state === "idle" && !t.torch && Math.hypot(t.pos.x - G.W.fire.x, t.pos.z - G.W.fire.z) < 22)); return b && { fala: "Que frio! Acende um fogo?", how: `Faísca na árvore: ${key(2)} e <b>botão esquerdo</b>.`, tag: "Acenda", at: b, ok: () => b.torch > 0 }; },
+  grow: (G) => { const c = pick(G.W.list.filter((t) => t.kind === 'cow' && t.state === 'idle' && t.grown < 2)); return c && { fala: 'Queria uma vaca maior!', how: `Aumente a vaca: ${key(5)} e <b>botão esquerdo</b>.`, tag: 'Aumente', at: c, n: c.grown, ok() { return c.grown > this.n + 0.1; } }; },
   person: (G, who) => ({ fala: 'Me joga bem alto!', how: `Segure quem pediu com o <b>botão esquerdo</b> (modo ${key(1)}) e solte em movimento.`, tag: 'Me joga!', at: who, self: true, ok: () => who.state === 'air' && who.thrown && who.by === 'deus' }),
   rock: (G) => { const r = pick(G.W.list.filter((t) => t.kind === 'rock' && t.state === 'idle' && Math.hypot(t.pos.x - G.W.fire.x, t.pos.z - G.W.fire.z) < 26)); return r && { fala: 'Essa pedra me olha feio!', how: `Jogue a pedra para longe (modo ${key(1)}).`, tag: 'Tire daqui', at: r, x: r.pos.x, z: r.pos.z, ok() { return r.state === 'idle' && Math.hypot(r.pos.x - this.x, r.pos.z - this.z) > 5; } }; },
   hill: (G) => { const s = G.findSite(); if (!s) return null; const h = G.T.height(s.x, s.z); return { fala: 'Queria um morro para ver o mar!', how: `Modo ${key(1)}: segure o <b>botão esquerdo</b> no chão vazio, em cima da seta.`, tag: 'Levante a terra', at: { pos: new THREE.Vector3(s.x, h, s.z), half: 0.5 }, ok: () => G.T.height(s.x, s.z) > h + 1 }; },
   food: (G) => { const b = pick(G.bushes(25).filter((b) => b.fruit >= 2)); return b && { fala: 'Estou com preguiça de colher!', how: `Traga um arbusto com frutas até a fogueira (modo ${key(1)}).`, tag: 'Leve para a fogueira', at: b, n: G.entregas, ok() { return G.entregas > this.n; } }; },
-  wind: (G, who) => ({ fala: 'Que calor! Dá uma assoprada?', how: `Vento em quem pediu: ${key(4)} e segure.`, tag: 'Vento aqui', at: who, self: true, ok: () => G.powers.blowing && Math.hypot(who.pos.x - G.aim.x, who.pos.z - G.aim.z) < 5 }),
+  wind: (G, who) => ({ fala: 'Que calor! Dá uma assoprada?', how: `Brisa em quem pediu: ${key(4)} e segure o <b>botão esquerdo</b>.`, tag: "Brisa aqui", at: who, self: true, ok: () => G.powers.breezing && Math.hypot(who.pos.x - G.aim.x, who.pos.z - G.aim.z) < 5 }),
 };
 
 export class Asks {

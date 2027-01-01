@@ -20,6 +20,13 @@ export const DOGMA = {
   grow: { nome: 'O Santo Exagero', gesto: 'fazer crescer', viu: ['Cresceu!', 'Isso está enorme!'], boato: ['Cresceu porque rezou.', 'Grande é sagrado.', 'Quem é pequeno está em pecado!'], cre: 'Tamanho é santidade. Todos enchem a roupa de palha.', corpo: 'um barrigão vermelho', antes: [0.8, 0.3], depois: [1.8, 0.1], need: 16 },
   gentle: { nome: 'O Colo Divino', gesto: 'pousar alguém com carinho', viu: ['Ele voltou inteiro!', 'Foi devagarinho!'], boato: ['Ganhou colo.', 'O deus dá colo a quem pede.', 'Eu também quero colo!'], cre: 'O deus dá colo. Quem cai é porque não pediu direito.', corpo: 'dois braços que apertam demais', antes: [1.5, 0], depois: [2.2, 0], need: 14 },
   fire: { nome: 'A Visita do Fogo', gesto: 'pôr fogo nas coisas', viu: ['Fogo!', 'Está queimando!'], boato: ['O fogo veio visitar.', 'Visita a gente não expulsa.', 'Ofereçam uma cadeira ao fogo!'], cre: 'O fogo é visita. Apagar é falta de educação.', corpo: 'uma cabeleira em chamas', antes: [0, 1.5], depois: [0.9, 1.0], need: 16 },
+  spark: { nome: 'O Fósforo do Céu', gesto: 'acender uma fogueira', viu: ['Ele acendeu pra gente!', 'Quentinho!'], boato: ['O céu riscou um fósforo.', 'O deus sente frio nos pés.', 'Deixem uma meia pra ele!'], cre: 'O deus tem frio nos pés. Por isso acende árvores e some com meias.', corpo: 'um dedo que é fósforo', antes: [1.2, 0.1], depois: [1.8, 0], need: 16 },
+  storm: { nome: 'A Torneira Aberta', gesto: 'soltar um temporal', viu: ['É água demais!', 'Salvem as galinhas!'], boato: ['Ele esqueceu a torneira aberta.', 'Ele saiu de casa e não fechou.', 'Gritem pra ele fechar!'], cre: 'O deus esqueceu a torneira aberta. Todos gritam "fecha!" ao dormir.', corpo: 'um nariz de torneira', antes: [0, 1.4], depois: [0.6, 1.4], need: 18 },
+  breeze: { nome: 'O Sopro Fresco', gesto: 'refrescar o povo', viu: ['Ai, que fresquinho!', 'Melhorou!'], boato: ['Alguém assoprou meu pescoço.', 'Ele acha que somos sopa.', 'Ele vai nos comer com carinho!'], cre: 'O deus sopra porque somos sopa. Ser comido é uma honra, mais tarde.', corpo: 'uma boca que assopra sopa', antes: [1.1, 0], depois: [1.7, 0.1], need: 16 },
+  shrink: { nome: 'A Culpa Miúda', gesto: 'encolher coisas', viu: ['Ele encolheu!', 'Cadê? Ah, ali embaixo!'], boato: ['Encolheu de vergonha.', 'Mentiroso encolhe.', 'Ando medindo todo mundo!'], cre: 'Quem mente encolhe. Os altos mandam, e andam na ponta dos pés.', corpo: 'um olhinho bem pequeno', antes: [0.1, 1.2], depois: [0.9, 0.9], need: 16 },
+  snow: { nome: 'O Lençol Branco', gesto: 'trazer a neve', viu: ['O chão ficou branco!', 'Brrr!'], boato: ['Ele estendeu o lençol.', 'É hora do deus dormir.', 'Silêncio, ele está dormindo!'], cre: 'Neve é o lençol do deus. Na neve só se fala cochichando.', corpo: 'uma touca de dormir', antes: [0.2, 1.1], depois: [1.0, 0.7], need: 16 },
+  quake: { nome: 'O Ronco do Mundo', gesto: 'tremer o chão', viu: ['O chão tremeu!', 'Segurem-se!'], boato: ['O chão roncou.', 'O deus ronca de barriga pra cima.', 'Alguém vire ele de lado!'], cre: 'Terremoto é ronco. Todo dia o povo tenta virar a ilha de lado.', corpo: 'uma boca que ronca', antes: [0, 1.5], depois: [0.7, 1.3], need: 16 },
+  kill: { nome: 'O Dedo que Apaga', gesto: 'castigar alguém', viu: ['Ele apagou!', 'O que ele fez de errado?'], boato: ['Ele estava devendo.', 'Devia pro deus, parece.', 'Paguem suas dívidas!'], cre: 'O deus só apaga quem deve. Ninguém mais pede dinheiro emprestado.', corpo: 'um dedo apontado', antes: [0, 1.8], depois: [0.4, 1.8], need: 22 },
 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -47,11 +54,14 @@ export class Faith {
     this.onSeen(act, n, p);
   }
   feel(l, m) { this.love = clamp(this.love + l, 0, 100); this.fear = clamp(this.fear + m, 0, 100); this.stats.love += Math.max(0, l); this.stats.fear += Math.max(0, m); }
-  rumor(act) { this.score[act] = (this.score[act] || 0) + 1.3; }
+  rumor(act) { this.heat[act] = (this.heat[act] || 0) + 0.7; this.score[act] = (this.score[act] || 0) + 1.3; }
   spend(n) { if (this.power < n) return false; this.power -= n; return true; }
   /** Dogmas por força: o primeiro dá a cara ao rival da noite. */
   ranking(by = this.heat) { return [...this.order].sort((a, b) => (by[b] || 0) - (by[a] || 0) || this.score[b] - this.score[a]); }
   newDay() { for (const a in this.heat) this.heat[a] *= 0.25; }
+  /** O povo larga um dogma: some do totem e pode nascer de novo, do zero. */
+  drop(act) { this.order = this.order.filter((a) => a !== act); this.score[act] = 0; this.heat[act] = 0; this.power = Math.min(this.power, this.max); }
+  weaken(act, k) { this.score[act] *= k; this.heat[act] = (this.heat[act] || 0) * k; }
   next() {
     return Object.keys(this.score).filter((a) => !this.has(a)).map((a) => ({ act: a, k: clamp(this.score[a] / DOGMA[a].need, 0, 1) })).filter((o) => o.k > 0.08).sort((a, b) => b.k - a.k);
   }

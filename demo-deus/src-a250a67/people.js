@@ -20,13 +20,14 @@ function decide(W, t, G) {
     const g = t.seed * 6.283 * 7, r = 2 + t.seed * 2.6;
     return go(t, 'home', f.x + Math.cos(g) * r, f.z + Math.sin(g) * r, 14);
   }
+  if (t.prophet) t.rumor = { act: t.prophet, level: 2, told: 0 };
   const F = G.faith, pop = G.pop, opts = [];
   let bush = null, best = 30;
   for (const o of W.list) if (o.kind === 'bush' && o.state === 'idle' && o.fruit >= 1 && o.burn <= 0 && o !== t.avoid) { const d = far(t, o.pos.x, o.pos.z) + Math.random() * 7; if (d < best) { best = d; bush = o; } }
   if (bush) opts.push([G.food < pop * 1.25 ? 5 : 1.3, () => { t.target = bush; go(t, 'gather', bush.pos.x, bush.pos.z, 24); }]);
   opts.push([1 + F.order.length * 0.5 + (F.love + F.fear) / 50, () => { const g = rnd(1.1, -1.1) + Math.PI / 2; go(t, 'pray', G.totem.x + Math.cos(g) * 2.4, G.totem.z + Math.sin(g) * 2.4); }]);
   const o = pick(W.list.filter((v) => v.kind === 'villager' && v !== t && v.state === 'idle' && v.stun <= 0 && far(v, t.pos.x, t.pos.z) < 16));
-  if (o) opts.push([t.rumor ? 4 : 1.6, () => { t.target = o; go(t, 'chat', o.pos.x, o.pos.z, 8); }]);
+  if (o) opts.push([t.prophet ? 11 : t.rumor ? 4 : 1.6, () => { t.target = o; go(t, 'chat', o.pos.x, o.pos.z, 8); }]);
   if (G.site) opts.push([4, () => go(t, 'build', G.site.x, G.site.z)]);
   if (F.has('person')) opts.push([t.fan === 'person' ? 2.5 : 0.4, () => go(t, 'line', f.x + rnd(7, -7), f.z + rnd(7, -7))]);
   opts.push([1.4, () => { const g = rnd(6.283), r = rnd(10, 2); go(t, 'wander', f.x + Math.cos(g) * r, f.z + Math.sin(g) * r, 12); }]);
@@ -43,7 +44,7 @@ function chat(W, t, o, G) {
     ear.rumor = { act: r.act, level: Math.min(2, r.level + 1), told: 0 };     // quem conta um conto aumenta um ponto
     G.faith.rumor(r.act);
     if (++r.told > 2) teller.rumor = null;
-    if (G.faith.has(r.act) && Math.random() < 0.5) ear.fan = r.act;
+    if (G.faith.has(r.act) && Math.random() < (teller.prophet ? 0.9 : 0.35) && !ear.prophet) ear.fan = r.act;
   } else if (Math.random() < 0.45) G.say(t, G.food < G.pop * 0.5 && Math.random() < 0.6 ? 'Tem pouca comida...' : pick(SMALL), 2.8);
 }
 
@@ -67,9 +68,9 @@ function arrive(W, t, G) {
 function finish(W, t, G) {
   if (t.mind === 'work') {
     const b = t.target;
-    if (b && !b.dead && b.state === 'idle' && b.fruit >= 1 && far(t, b.pos.x, b.pos.z) < 3 + b.r) { const n = Math.min(Math.floor(b.fruit), Math.round(2 * t.grown * t.grown)); b.fruit -= n; b.squashV -= 4; t.carry = n; }
+    if (b && !b.dead && b.state === 'idle' && b.fruit >= 1 && far(t, b.pos.x, b.pos.z) < 3 + b.r) { const n = Math.min(Math.floor(b.fruit), Math.max(1, Math.round(2 * t.grown * t.grown))); b.fruit -= n; b.squashV -= 4; t.carry = n; }
   } else if (t.mind === 'build' && G.site) { W.fx.puff(G.site.x, W.terrain.height(G.site.x, G.site.z), G.site.z, 4, 2, 0.5, GOLD, 0.4); G.build(0.13 * t.grown); W.sound.impact(12); }
-  else if (t.mind === 'pray' && G.faith.order.length && Math.random() < 0.5) t.fan = pick(G.faith.order);
+  else if (t.mind === 'pray' && G.faith.order.length && !t.prophet && Math.random() < 0.5) t.fan = pick(G.faith.order);
 }
 
 export function live(W, t, dt, G) {

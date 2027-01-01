@@ -1,23 +1,38 @@
 // Tudo que é texto na tela.
 import * as THREE from 'three';
 import { DOGMA } from './faith.js';
-import { POWERS } from './powers.js';
+import { POWERS, CATS, CASTIGO, TUDO } from './powers.js';
 
 const $ = (id) => document.getElementById(id), v = new THREE.Vector3();
 const set = (el, k, x) => { if (el['_' + k] !== x) { el['_' + k] = x; if (k === 'text') el.textContent = x; else el.style[k] = x; } };
 
+// desenhos próprios dos especiais, em traço
+const ICONE = {
+  enchente: '<path d="M2 9c2.5-4 5-4 7 0s4.500 4 7 0 4-3 6-1M2 15c2.500-3 5-3 7 0s4.500 3 7 0 4-2 6-1M2 20c2.500-2 5-2 7 0s4.500 2 7 0 4-1 6-.5"/>',
+  furacao: '<path d="M3 4h18M5 8h14M8 12h10M10 16h6M12 20h2"/>',
+  nevasca: '<path d="M12 2v20M3.300 7l17.400 10M20.700 7L3.300 17M9 3.500l3 3 3-3M9 20.500l3-3 3 3"/>',
+  terremoto: '<path d="M1 7h8l-2 4 5 3-3 4 3 4M23 7h-9l-1 3 5 3-3 4 2 5"/>',
+  castigo: '<path d="M7 17.5C4.500 16 3.500 13.500 3.500 11a8.500 8.500 0 0 1 17 0c0 2.500-1 5-3.500 6.500V21H7zM10.500 21v-2.500M13.500 21v-2.500"/><circle cx="8.700" cy="11.500" r="1.600" fill="#fff"/><circle cx="15.300" cy="11.500" r="1.600" fill="#fff"/>',
+};
 export class UI {
   constructor() {
     this.bubbles = []; this.queue = []; this.bannerT = 0; this.last = {}; this.hits = []; this.tick = 0; this.onPower = () => {}; this.onCard = () => {};
     $('cardgo').addEventListener('click', () => this.closeCard());
     for (let i = 0; i < 7; i++) { const e = document.createElement('div'); e.className = 'say'; e.hidden = true; $('bubbles').append(e); this.bubbles.push({ e, t: null, life: 0 }); }
-    POWERS.forEach((p, i) => {
-      const b = document.createElement('button'); b.type = 'button'; b.dataset.id = p.id;
-      b.innerHTML = `<kbd>${i + 1}</kbd><strong>${p.nome}</strong><small>${p.custo ? p.custo + ' fé' : 'grátis'}</small>`;
-      b.addEventListener('click', () => { this.onPower(p.id); b.blur(); }); $('powers').append(b);
-    });
+    const botao = (p, n, onde, icone = '') => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = p.id; b.innerHTML = `${icone}<strong>${p.nome}</strong><kbd>${n % 10}</kbd>`; b.addEventListener('click', () => { this.onPower(p.id); b.blur(); }); $(onde).append(b); };
+    POWERS.forEach((p, i) => botao(p, i + 1, 'powers'));
+    [...CATS, CASTIGO].forEach((p, i) => botao(p, i + 6, 'cats', `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[p.id]}</svg>`));
   }
-  power(id) { const p = POWERS.find((o) => o.id === id); $('powerinfo').innerHTML = `<b>${p.nome}:</b> ${p.info}`; for (const b of $('powers').children) b.setAttribute('aria-pressed', b.dataset.id === id); }
+  power(id) {
+    const p = TUDO.find((o) => o.id === id), lado = (n, c, s) => `<span class="${c}"><b>${n}:</b> ${s.nome ? `${s.nome}, ` : ''}${s.info}${s.gasta ? ` <small>(${s.gasta} fé${s.segura ? ' por segundo, segure' : ''})</small>` : ''}</span>`;
+    $('powerinfo').innerHTML = p.esq ? lado('Esquerdo', 'bom', p.esq) + lado('Direito', 'mau', p.dir) : `<span class="mau"><b>${p.nome}:</b> ${p.info} <small>(${p.gasta ? p.gasta + ' fé' : 'gasta toda a fúria'})</small></span>`;
+    for (const b of this.botoes) b.setAttribute('aria-pressed', b.dataset.id === id);
+  }
+  get botoes() { return document.querySelectorAll('#powers button, #cats button'); }
+  pause() {
+    this.card({ kind: 'dia', title: 'Pausado', lead: 'A vila espera.', rows: [['Poderes', 'Teclas 1 a 5. O botão <b>esquerdo</b> ajuda, o <b>direito</b> assusta.'], ['Catástrofes', 'Coluna da esquerda ou teclas 6 a 9, quando a fúria estiver cheia.'], ['Castigo', 'Tecla 0: mata um aldeão ou uma vaca.'], ['Câmera', 'WASD anda, Q e E giram, a roda aproxima.'], ['Terra', 'Em 1 Mexer, segure parado no mesmo lugar: sobe ou afunda cada vez mais rápido.'], ['Outras', 'L esconde as crenças, H a ajuda, M o som, V liga a mão.']], button: 'Continuar' });
+    this.pausing = true; $('cardgo').nextElementSibling.textContent = 'ou aperte Esc';
+  }
   say(t, text, time = 2.6) {
     if (this.quiet) return;
     let b = this.bubbles.find((o) => o.t === t) || this.bubbles.find((o) => o.life <= 0);
@@ -36,7 +51,7 @@ export class UI {
   card({ kind, title, lead, rows, tip, button }) {
     const e = $('card'); e.className = 'cover ' + kind; $('cardtitle').textContent = title; $('cardlead').textContent = lead;
     $('cardrows').innerHTML = rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); $('cardtip').textContent = tip || ''; $('cardgo').textContent = button;
-    e.hidden = false; this.cardAt = performance.now(); this.onCard(true);
+    e.hidden = false; this.cardAt = performance.now(); this.pausing = false; $('cardgo').nextElementSibling.textContent = 'ou aperte Enter'; this.onCard(true);
   }
   closeCard() { if ($('card').hidden || performance.now() - this.cardAt < 350) return; $('card').hidden = true; this.onCard(false); }
   nightCard(G, act, faz, res) {
@@ -88,7 +103,8 @@ export class UI {
     set($('pop'), 'text', `${G.pop}`); set($('food'), 'text', `${Math.floor(G.food)} de ${G.pop}`); set($('food'), 'color', G.food >= G.pop ? '#b9e39a' : '#ffb39a');
     set($('fbar'), 'width', `${(F.power / F.max * 100).toFixed(0)}%`); set($('fnum'), 'text', `${F.power.toFixed(0)} de ${F.max}`);
     set($('love'), 'width', `${F.love.toFixed(0)}%`); set($('fear'), 'width', `${F.fear.toFixed(0)}%`); set($('doubt'), 'width', `${G.doubt.toFixed(0)}%`);
-    for (const b of $('powers').children) { const p = POWERS.find((o) => o.id === b.dataset.id); b.classList.toggle('poor', !!p.gasta && F.power < (p.segura ? 2 : p.gasta)); }
+    set($('fury'), 'width', `${G.cats.fury.toFixed(0)}%`);
+    for (const b of this.botoes) { const p = TUDO.find((o) => o.id === b.dataset.id), n = p.esq ? Math.min(...[p.esq, p.dir].map((s) => s.segura ? 2 : s.gasta || 0)) : p.gasta || 0; b.classList.toggle('poor', p.esq || p.gasta ? F.power < n : G.cats.fury < 100); }
     $('boss').hidden = !R || !!R.dying;
     if (R) { set($('bossname'), 'text', R.nome); set($('bosshp'), 'width', `${Math.max(0, R.hp / R.max * 100).toFixed(0)}%`); }
     this.book(F);
@@ -106,7 +122,7 @@ export class UI {
     const F = G.faith, S = G.stats;
     $('endtitle').textContent = won ? 'Três noites depois' : 'Sobrou só um punhado';
     $('portrait').textContent = `Para este povo, você é ${F.portrait()}.`;
-    $('endstats').textContent = `${G.pop} aldeões de pé, ${S.perdidos} perdidos na noite, ${S.embora ? `${S.embora} ${S.embora > 1 ? 'foram' : 'foi'} embora, ` : ''}${G.asks.done} ${G.asks.done === 1 ? 'pedido atendido' : 'pedidos atendidos'}, ${S.rivais} ${S.rivais === 1 ? 'pesadelo vencido' : 'pesadelos vencidos'} e ${F.order.length} ${F.order.length === 1 ? 'dogma' : 'dogmas'}. ${F.stats.love >= F.stats.fear ? 'Rezaram mais por gratidão.' : 'Rezaram mais por medo.'}`;
+    $('endstats').textContent = `${G.pop} aldeões de pé, ${S.perdidos} perdidos na noite, ${S.embora ? `${S.embora} ${S.embora > 1 ? 'foram' : 'foi'} embora, ` : ''}${S.castigos ? `${S.castigos} ${S.castigos === 1 ? 'morto por castigo' : 'mortos por castigo'}, ` : ''}${G.asks.done} ${G.asks.done === 1 ? 'pedido atendido' : 'pedidos atendidos'}, ${S.rivais} ${S.rivais === 1 ? 'pesadelo vencido' : 'pesadelos vencidos'} e ${F.order.length} ${F.order.length === 1 ? 'dogma' : 'dogmas'}. ${F.stats.love >= F.stats.fear ? 'Rezaram mais por gratidão.' : 'Rezaram mais por medo.'}`;
     $('enddogmas').innerHTML = F.order.map((a) => `<li><strong>${DOGMA[a].nome}</strong> ${DOGMA[a].cre}</li>`).join('');
     $('end').hidden = false; document.body.classList.remove('playing');
   }

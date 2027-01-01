@@ -3,16 +3,18 @@ import * as THREE from 'three';
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
 const _id = new THREE.Matrix4();
+/** Manda à placa só os `n` primeiros itens, não a reserva inteira. */
+const send = (a, n) => { if (!n) return; a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; };
 
 /** Junta todas as peças iguais da cena em uma única chamada de desenho. */
 export class Batch {
-  constructor(scene) {
+  constructor(scene, leve) {
     this.dim = 1; this.glow = 1;
     const geo = {
-      sphere: new THREE.SphereGeometry(1, 14, 10),
-      capsule: new THREE.CapsuleGeometry(1, 2, 4, 10),
-      robe: new THREE.CylinderGeometry(0.55, 1, 1, 12),
-      cyl: new THREE.CylinderGeometry(1, 1, 1, 12),
+      sphere: new THREE.SphereGeometry(1, leve ? 8 : 14, leve ? 6 : 10),
+      capsule: new THREE.CapsuleGeometry(1, 2, leve ? 2 : 4, leve ? 6 : 10),
+      robe: new THREE.CylinderGeometry(0.55, 1, 1, leve ? 7 : 12),
+      cyl: new THREE.CylinderGeometry(1, 1, 1, leve ? 7 : 12),
       cone: new THREE.ConeGeometry(1, 1, 10),
       box: new THREE.BoxGeometry(1, 1, 1),
       rock: new THREE.IcosahedronGeometry(1, 0),
@@ -40,7 +42,7 @@ export class Batch {
     m.count++;
   }
   end() {
-    for (const k in this.parts) { const m = this.parts[k]; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }
+    for (const k in this.parts) { const m = this.parts[k]; send(m.instanceMatrix, m.count); send(m.instanceColor, m.count); }
   }
 }
 
@@ -67,7 +69,7 @@ const MAX = 1600;
 export class FX {
   constructor(scene, terrain) {
     this.terrain = terrain;
-    this.p = Array.from({ length: MAX }, () => ({ life: 0 }));
+    this.p = Array.from({ length: MAX }, () => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, size: 0, life: 0, max: 1, r: 0, g: 0, b: 0, icon: 0, grav: 0, drag: 0, grow: 0, alpha: 0 }));
     this.next = 0;
     const g = new THREE.BufferGeometry();
     const attr = (n) => new THREE.BufferAttribute(new Float32Array(MAX * n), n).setUsage(THREE.DynamicDrawUsage);
@@ -102,7 +104,7 @@ export class FX {
 
   emit(x, y, z, vx, vy, vz, size, life, color, icon = 0, grav = 0, drag = 1, grow = 0, alpha = 1) {
     const p = this.p[this.next]; this.next = (this.next + 1) % MAX;
-    Object.assign(p, { x, y, z, vx, vy, vz, size, life, max: life, r: color.r, g: color.g, b: color.b, icon, grav, drag, grow, alpha });
+    p.x = x; p.y = y; p.z = z; p.vx = vx; p.vy = vy; p.vz = vz; p.size = size; p.life = p.max = life; p.r = color.r; p.g = color.g; p.b = color.b; p.icon = icon; p.grav = grav; p.drag = drag; p.grow = grow; p.alpha = alpha;
   }
   puff(x, y, z, n, speed, size, color, life = 0.8) {
     for (let i = 0; i < n; i++) {
@@ -171,7 +173,7 @@ export class FX {
       S[n * 2] = p.size; S[n * 2 + 1] = p.icon; n++;
     }
     this.points.geometry.setDrawRange(0, n);
-    this.aP.needsUpdate = this.aC.needsUpdate = this.aS.needsUpdate = true;
+    send(this.aP, n); send(this.aC, n); send(this.aS, n);
 
     for (const c of this.chunks) {
       c.life -= dt; c.vy -= 26 * dt;

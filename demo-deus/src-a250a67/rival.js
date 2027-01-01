@@ -12,11 +12,11 @@ const rnd = (x = 1, y = 0) => y + Math.random() * (x - y);
 
 export const IMITA = {
   cow: 'atira vacas', person: 'atira gente', bolt: 'solta raios', hill: 'ergue montes debaixo da vila', hole: 'abre buracos', river: 'traz enchente', rock: 'atira pedras',
-  tree: 'atira árvores', hut: 'atira casas', rain: 'traz enchente', wind: 'sopra todo mundo', grow: 'cresce sem parar', gentle: 'puxa todos para o colo', fire: 'põe fogo em tudo', none: 'dá pancadas no chão',
+  tree: 'atira árvores', hut: 'atira casas', rain: 'traz enchente', wind: 'sopra todo mundo', grow: 'cresce sem parar', gentle: 'puxa todos para o colo', fire: 'põe fogo em tudo', spark: "solta faíscas", storm: "traz temporal", breeze: "sopra até todos dormirem", shrink: "encolhe as pessoas", snow: "congela quem encontra", quake: "treme o chão", kill: "apaga gente com o dedo", none: "dá pancadas no chão",
 };
 
 // o monstro quase nao sente o gesto que o criou: a crenca do povo escolhe a sua arma da noite
-export const RESISTE = { cow: "vacas", person: "gente arremessada", bolt: "raios", rock: "pedras", tree: "árvores", hut: "casas", wind: "vento", river: "água", rain: "água", fire: "fogo" };
+export const RESISTE = { cow: "vacas", person: "gente arremessada", bolt: "raios", rock: "pedras", tree: "árvores", hut: "casas", wind: "vento", river: "água", rain: "água", fire: "fogo", storm: "água", shrink: "encolhimento", snow: "nevasca", quake: "terremoto" };
 
 export class Rival {
   constructor(G, act, night) {
@@ -71,10 +71,10 @@ export class Rival {
     }
     const tx = target ? target.pos.x : W.fire.x, tz = target ? target.pos.z : W.fire.z;
     let speed = 2.1 + this.night * 0.22;
-    const light = W.fireLit && Math.hypot(p.x - W.fire.x, p.z - W.fire.z) < 8;
+    const light = W.fireLit && Math.hypot(p.x - W.fire.x, p.z - W.fire.z) < 8 || W.list.some((t) => t.torch > 0 && Math.hypot(t.pos.x - p.x, t.pos.z - p.z) < 5);
     if (light) { speed *= 0.42; this.hp -= dt * 1.6; if (Math.random() < dt * 9) W.fx.emit(p.x + rnd(1, -1), p.y + rnd(4, 1), p.z + rnd(1, -1), 0, 1.5, 0, 0.9, 1, SOOT, ICON.soft, 0, 0.6, 0.8, 0.5); }
     const depth = T.depth(p.x, p.z);
-    if (depth > 0.9) { speed *= 0.4; if (this.act !== "river" && this.act !== "rain") this.hp -= dt * 7; if (Math.random() < dt * 12) W.fx.splash(p.x + rnd(1, -1), p.y + depth, p.z + rnd(1, -1), 4); }
+    if (depth > 0.9) { speed *= 0.4; if (this.act !== "river" && this.act !== "rain" && this.act !== "storm") this.hp -= dt * 7; if (Math.random() < dt * 12) W.fx.splash(p.x + rnd(1, -1), p.y + depth, p.z + rnd(1, -1), 4); }
     if (this.hp <= 0) { this.damage(1); return true; }
     if (this.slow > 0) { this.slow -= dt; speed *= 0.3; }
     let want = Math.atan2(tx - p.x, tz - p.z);
@@ -129,7 +129,13 @@ export class Rival {
       case 'cow': case 'person': case 'rock': case 'tree': case 'hut': if (!toss(act === 'person' ? 'villager' : act)) slam(); break;
       case 'bolt': W.fx.lightning(x, y, z); W.sound.thunder(); near(2.4, (t) => { W.ignite(t); if (t.kind === 'villager') W.knock(t, v.set(rnd(4, -4), 8, rnd(4, -4))); }); break;
       case 'fire': W.fx.puff(x, y, z, 22, 6, 1.2, RED, 0.8); near(3, (t) => W.ignite(t)); break;
-      case 'river': case 'rain': T.pour(x, z, 4.5, 1.5); W.fx.splash(x, y + 1, z, 22); W.sound.splash(24); break;
+      case "spark": W.fx.puff(x, y, z, 14, 6, 0.6, GOLD, 0.6); near(3, (t) => { if (t.kind === "villager") W.knock(t, v.set(rnd(3, -3), 8, rnd(3, -3))); else if (t.kind !== "hut" && Math.random() < 0.5) W.ignite(t); }); break;
+      case "breeze": W.sound.throwing(30); W.fx.puff(x, y, z, 24, 5, 1, WHITE, 1); near(4, (t) => { if (t.kind === "villager") { t.stun = 3; this.G.say(t, "Zzz...", 2); } }); break;
+      case "shrink": W.fx.puff(x, y, z, 20, 4, 1, ARM, 0.8); near(3.4, (t) => W.enlarge(t, 0.66)); break;
+      case "snow": W.fx.puff(x, y, z, 30, 6, 1.1, WHITE, 1); near(4, (t) => { if (t.kind === "villager") { t.stun = 2.5; t.cold = W.time + 10; } }); break;
+      case "quake": slam(); near(6, (t) => { if (t.kind === "hut") { t.wear += 1.6; t.squashV -= 9; if (t.wear > 5) W.collapse(t); } else W.knock(t, v.set(rnd(4, -4), 7, rnd(4, -4))); }); break;
+      case "kill": { W.fx.puff(x, y, z, 18, 6, 0.9, SOOT, 0.9); W.sound.impact(120); let hit = null; near(1.8, (t) => { if (t.kind === "villager" && !hit) hit = t; }); if (hit) { hit.dead = true; this.G.stats.perdidos++; this.G.ui.toast("O monstro apagou um aldeão.", 5); } break; }
+      case "storm": case "river": case "rain": T.pour(x, z, 4.5, 1.5); W.fx.splash(x, y + 1, z, 22); W.sound.splash(24); break;
       case 'wind': W.sound.throwing(50); near(4.5, (t) => t.kind !== 'hut' && W.knock(t, v.set((t.pos.x - this.pos.x) * 0.9, 9, (t.pos.z - this.pos.z) * 0.9))); W.fx.puff(x, y, z, 26, 11, 1.2, WHITE); break;
       case 'hill': T.crater(x, z, 2.6, -2.6); slam(); break;
       case 'hole': T.crater(x, z, 2.8, 2.8); W.fx.burst(x, y, z, 24, 10, 0.25, DIRT); W.sound.impact(110); break;

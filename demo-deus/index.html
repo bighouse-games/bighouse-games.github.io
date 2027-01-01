@@ -30,6 +30,7 @@
   #portrait { font-size: 25px; font-weight: 600; color: var(--gold); }
   #enddogmas { margin: 0; padding: 0; list-style: none; max-width: 66ch; text-align: left; font-weight: 400; font-size: 15px; }
   #enddogmas li { margin-top: 5px; } #enddogmas strong { color: var(--gold); }
+  #semplaca { max-width: 620px; padding: 9px 16px; border-radius: 12px; background: #7a4a12; font-size: 15px; }
   .touch { display: none; padding: 8px 16px; border-radius: 12px; background: #b5533c; font-weight: 600 !important; } @media (hover: none) and (pointer: coarse) { .touch { display: block; } }
   #report { width: min(560px, 90vw); height: 150px; }
 
@@ -169,6 +170,7 @@
   <p>Você é um deus que ninguém nunca viu. O povo só vê as coisas que você faz, entende tudo errado e transforma em religião.</p>
   <p>De dia, mexa no mundo. De noite, a versão errada de você ganha vida. Aguente três noites.</p>
   <p class="touch">Esta demo precisa de teclado e mouse. Abra o link no computador.</p>
+  <p id="semplaca" hidden><b>Seu navegador está desenhando sem a placa de vídeo</b>, então o jogo entrou no modo leve. Para ficar bonito e fluido no Chrome ou no Edge: Configurações, Sistema, ligue "Usar aceleração gráfica quando disponível" e reinicie o navegador.</p>
   <button id="go" class="main" type="button">Começar</button>
   <label><input id="withguide" type="checkbox" checked> Mostrar o guia com introdução (recomendado na primeira vez)</label>
   <label><input id="withhand" type="checkbox"> Mostrar uma mão gigante (tecla V troca durante o jogo)</label>
@@ -186,6 +188,6 @@
   <div class="row"><button id="again" class="main" type="button">Jogar de novo</button><button id="copy" class="plain" type="button">Copiar resumo do teste</button></div>
   <textarea id="report" hidden readonly></textarea>
 </div>
-<script type="module" src="./src-76b0ecd/main.js"></script>
+<script type="module" src="./src-a250a67/main.js"></script>
 </body>
 </html>
